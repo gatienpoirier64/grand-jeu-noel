@@ -258,7 +258,7 @@ function recevoir(v){if(!v)return;const f=document.activeElement,fid=f&&f.id,fv=
   if(S.plein){rendrePlein&&rendrePlein();}else render();
   if(G.fin&&!(S.plein&&S.plein.k==="fin")){S.plein={k:"fin"};rendrePlein();}
   if(fid){const e=document.getElementById(fid);if(e&&e.tagName==="INPUT"){e.value=fv;e.focus();try{e.setSelectionRange(ss,ss);}catch(x){}}}}
-function appliquerPrep(P){if(!P)return;try{const C=CONFIG;if(P.duree)C.duree=+P.duree;if(P.pin)C.pin=String(P.pin);
+function appliquerPrep(P){if(!P)return;try{window.PREP_DBL=P.doublage||null;const C=CONFIG;if(P.duree)C.duree=+P.duree;if(P.pin)C.pin=String(P.pin);
   (P.enigmes||[]).forEach((x,i)=>{const e=C.enigmes[i];if(!e||!x)return;if(x.titre)e.titre=x.titre;if(x.code)e.code=String(x.code)==="6385"&&e.fils?"6375":String(x.code);
     if(x.morse&&e.morse)x.morse.forEach((w,j)=>{if(e.morse[j]&&w)e.morse[j][1]=String(w).toUpperCase();});
     if(x.fils&&e.fils)x.fils.forEach((c,j)=>{if(e.fils[j]&&c)e.fils[j][0]=String(c).toUpperCase()==="#D32F2F"?"#EF6C00":c;});
@@ -413,17 +413,43 @@ function ecran(E,idx){const v=["vert","rouge","bleu"][E.k==="en"?0:E.k==="re"?1:
     if(x.codes)w='<div class="codes5" aria-label="'+(e.trouves||[]).length+' codes sur '+x.codes.length+'">'+x.codes.map((c,j)=>'<i class="'+(j<(e.trouves||[]).length?"on":"")+'"></i>').join("")+'</div>';
     return sec((e.ok?" ok":"")+(w&&!x.codes?" grand":""),'<span class="mis-tag">Recherche '+(E.i+1)+'</span><h2>'+esc(x.titre)+'</h2>'+(x.cons?'<p class="mis-txt">'+esc(x.cons)+'</p>':'')+w+saisie(x));}
   if(E.k==="liste"){const n=G.liste.filter(m=>m.trim()).length;return sec(n===20?" ok":"",'<span class="mis-tag">À préparer</span><span class="mis-ic">😶</span><h2>La liste maudite</h2><p class="mis-txt">Écris 20 mots. Un joueur d\'une autre équipe devra les lire à voix haute sans rire. La première équipe à finir sa liste choisira qui la lira.</p><span class="mis-st">'+n+' / 20 mots</span><button class="btn or" data-a="prep" data-k="liste">'+(n?"Continuer la liste":"Écrire la liste")+'</button>');}
-  const sc=CONFIG.doublage[CONFIG.equipes[G.eq][0]]||[];
-  return sec("",'<span class="mis-tag">À préparer</span><h2>Le doublage</h2><p class="mis-txt">Double les vidéos suivantes. Le plus drôle l’emportera.</p><div class="dbl">'+sc.map((t,j)=>'<button data-a="dbl" data-k="'+j+'"><span class="dbl-p">▶</span><span>'+(j+1)+'. '+esc(t)+'</span></button>').join("")+'</div>');}
-/* lecteur de passage : vidéo sans le son et répliques au bon moment (démo : vidéo simulée) */
-const DUREE_DBL=20; /* démo : vidéo simulée, sans le son */
-let DBL=null;
-function lecteurDbl(j){const t=(CONFIG.doublage[CONFIG.equipes[G.eq][0]]||[])[j]||"Passage";G.dbl=G.dbl||{};const z=document.createElement("div");z.className="dbl-z";z.setAttribute("role","dialog");
-  z.innerHTML='<div class="dbl-v"><span class="dbl-tit">'+esc(t)+'</span><span class="dbl-muet" aria-label="Sans le son">🔇</span><span class="dbl-ic">🎬</span><div class="dbl-bar"><i id="dbl-bar"></i></div></div><div class="dbl-b"><button class="btn or" data-z="r">↺ Revoir</button><button class="btn clair" data-z="x">Fermer</button></div>';
-  document.body.appendChild(z);let t0=now();
-  const maj=()=>{const s=(now()-t0)/1000;$("#dbl-bar").style.width=Math.min(100,s/DUREE_DBL*100)+"%";};
-  clearInterval(DBL);DBL=setInterval(()=>{if(!z.isConnected){clearInterval(DBL);return;}maj();},100);maj();
-  z.addEventListener("click",ev=>{const b=ev.target.closest("[data-z]");if(!b)return;if(b.dataset.z==="r")t0=now();else{clearInterval(DBL);z.remove();render();}});}
+  const sc=DBLV().map(v=>v.titre);
+  return sec("",'<span class="mis-tag">À préparer</span><h2>Le doublage</h2><p class="mis-txt">Double les vidéos suivantes. Le plus drôle l’emportera.</p><div class="dbl">'+sc.map((t,j)=>'<button data-a="dbl" data-k="'+j+'"><span class="dbl-p">'+(G.dbl&&G.dbl[j]?'✓':'🎙')+'</span><span>'+(j+1)+'. '+esc(t)+'</span></button>').join("")+'</div>');}
+/* ---------- Doublage : chaque équipe enregistre sa voix sur la vidéo muette ---------- */
+const DBLV=()=>{const P=window.PREP_DBL||[];return [0,1,2].map(j=>({titre:(P[j]&&P[j].titre)||("Vidéo "+(j+1)),url:(P[j]&&P[j].fichier)||""}));};
+function mimeRec(){if(!window.MediaRecorder||!navigator.mediaDevices)return null;for(const m of ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"]){try{if(MediaRecorder.isTypeSupported(m))return m;}catch(e){}}return "";}
+function lecteurDbl(j){const v=DBLV()[j];G.dbl=G.dbl||{};const z=document.createElement("div");z.className="dbl-z";z.setAttribute("role","dialog");
+  let rec=null,flux=null,morceaux=[],blob=null,url=null,etat="pret",A=null;
+  const direct=v.url&&!/youtu/i.test(v.url);
+  z.innerHTML='<h2 style="margin:0">'+esc(v.titre)+'</h2>'+(direct?'<video id="dbl-vid" src="'+v.url.replace(/"/g,"")+'" playsinline webkit-playsinline muted preload="auto" style="width:100%;max-width:520px;margin:0 auto;border-radius:14px;background:#000;aspect-ratio:16/9"></video>':'<p class="cons" style="color:#fff">'+(v.url?"Cette vidéo est un lien YouTube : l'organisateur doit mettre un lien direct vers le fichier .mp4 pour pouvoir enregistrer.":"La vidéo n'est pas encore prête. Demandez à l'organisateur.")+'</p>')+'<p class="dbl-etat" style="margin:0;font-weight:700"></p><div class="dbl-b"></div>';
+  const vid=()=>z.querySelector("#dbl-vid");
+  const peint=()=>{const deja=G.dbl&&G.dbl[j];const b=z.querySelector(".dbl-b"),s=z.querySelector(".dbl-etat");
+    if(etat==="rec"){s.textContent="🔴 Enregistrement… Doublez la vidéo !";b.innerHTML='<button class="btn or" data-z="stop" style="grid-column:1/-1">⏹ Arrêter</button>';return;}
+    if(etat==="fait"){s.textContent="Écoutez, puis gardez-le ou recommencez.";b.innerHTML='<button class="btn or" data-z="ok" style="grid-column:1/-1">✓ Garder cet enregistrement</button><button class="btn clair" data-z="ecoute">▶ Écouter</button><button class="btn clair" data-z="rec">↺ Recommencer</button>';return;}
+    if(etat==="envoi"){s.textContent="Envoi…";b.innerHTML="";return;}
+    if(!direct){s.textContent="";b.innerHTML='<button class="btn clair" data-z="x" style="grid-column:1/-1">Fermer</button>';return;}
+    s.textContent=deja?"✓ Enregistrement gardé : il sera joué sur la télé à la révélation.":"Touchez Enregistrer : la vidéo démarre et le micro enregistre en même temps.";
+    b.innerHTML=(direct?'<button class="btn or" data-z="rec" style="grid-column:1/-1">🎙 '+(deja?"Refaire l'enregistrement":"Enregistrer")+'</button>'+(deja?'<button class="btn clair" data-z="ecoutefb">▶ Écouter</button>':''):'')+'<button class="btn clair" data-z="x"'+(deja&&direct?'':' style="grid-column:1/-1"')+'>Fermer</button>';};
+  const coupeSon=()=>{if(A){A.pause();A=null;}};
+  const arreter=()=>{const V=vid();if(V)V.pause();coupeSon();if(rec&&rec.state!=="inactive")rec.stop();};
+  async function enregistrer(){const V=vid();if(!V)return;coupeSon();const m=mimeRec();if(m===null){alert("Ce téléphone ne permet pas d'enregistrer. Essayez avec un autre téléphone de l'équipe.");return;}
+    try{flux=flux||await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){alert("Autorisez le micro pour enregistrer le doublage.");return;}
+    morceaux=[];try{rec=new MediaRecorder(flux,m?{mimeType:m,audioBitsPerSecond:64000}:{});}catch(e){rec=new MediaRecorder(flux);}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)morceaux.push(e.data);};
+    rec.onstop=()=>{if(etat!=="rec")return;blob=new Blob(morceaux,{type:(rec.mimeType||m||"audio/webm").split(";")[0]});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);etat="fait";peint();};
+    V.onended=()=>arreter();V.currentTime=0;
+    V.onplaying=()=>{V.onplaying=null;try{rec.start(250);}catch(e){rec.start();}etat="rec";peint();};
+    V.play().catch(()=>{alert("La vidéo ne démarre pas. Réessayez.");});}
+  function ecouter(src){const V=vid();if(!V||!src)return;coupeSon();V.onended=()=>coupeSon();V.onplaying=null;A=new Audio(src);V.currentTime=0;
+    A.oncanplay=null;const go=()=>{A.currentTime=0;V.play().catch(()=>{});A.play().catch(()=>{});};if(A.readyState>=2)go();else{A.addEventListener("canplay",go,{once:true});A.load();}}
+  function garder(){if(!blob)return;if(blob.size>8e6){alert("Enregistrement trop long.");return;}etat="envoi";peint();const r=new FileReader();
+    r.onload=()=>FB.ecrire("voix/"+MON_EQ+"_"+j,{d:r.result,m:blob.type,t:Date.now(),par:localStorage.getItem("noel-prenom")||""}).then(()=>{G.dbl=G.dbl||{};G.dbl[j]=Date.now();sauver();etat="pret";peint();}).catch(()=>{alert("L'envoi a échoué. Réessayez.");etat="fait";peint();});
+    r.readAsDataURL(blob);}
+  document.body.appendChild(z);peint();
+  z.addEventListener("click",ev=>{const b=ev.target.closest("[data-z]");if(!b)return;const k=b.dataset.z;
+    if(k==="rec")enregistrer();else if(k==="stop")arreter();else if(k==="ecoute")ecouter(url);else if(k==="ok")garder();
+    else if(k==="ecoutefb")FB.lire("voix/"+MON_EQ+"_"+j).then(x=>x&&ecouter(x.d));
+    else if(k==="x"){etat="ferme";arreter();if(flux)flux.getTracks().forEach(t=>t.stop());z.remove();render();}});}
 function vu(i){const E=ECRANS()[i];if(E&&E.x&&!G.ouv[E.x.id]&&!G.fin){G.ouv[E.x.id]=now();sauver();}}
 function contenu(){return ECRANS().map(ecran).join("");}
 function prepHtml(k){const eq=CONFIG.equipes[G.eq][0],n=G.liste.filter(m=>m.trim()).length;

@@ -277,7 +277,7 @@ function tel(){const e=ETAPES[S.i][0],E=EQ();let h="",bouton="Étape suivante",o
   if(e==="doubl"){const fini=S.dScene>=3,v=S.dScene+1;
     if(fini)h='<div class="carte"><h4>Les 3 vidéos sont passées</h4><p>Votes reçus au total :</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span><b>'+totVotes(k)+'</b></div>').join("")+'</div>';
     else if(S.dVote)h='<div class="carte"><h4>Vote · vidéo '+v+' sur 3</h4><p>Chaque joueur vote sur son téléphone pour l\'équipe la plus drôle, sauf la sienne. Les votes restent cachés.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span>'+stepper("votes:"+S.dScene+"-"+k,votesV(S.dScene,k))+'</div>').join("")+'<button class="btn" data-a="dsuiv">'+(v<3?'Clore le vote, vidéo suivante':'Clore le dernier vote')+'</button></div>';
-    else h='<div class="carte"><h4>Vidéo '+v+' sur 3 · '+esc(nomEq(S.dCour))+'</h4><p>Chaque équipe double cette vidéo à son tour. Le vote s\'ouvre ensuite.</p>'+vidBtns("d"+S.dScene+"-"+S.dCour,20)+'<button class="btn clair" data-a="dsuiv">'+(S.dCour<S.n-1?'Équipe suivante':'🗳️ Ouvrir le vote')+'</button></div>';
+    else h='<div class="carte"><h4>Vidéo '+v+' sur 3 · '+esc(nomEq(S.dCour))+'</h4><p>'+(aVoix(S.dScene,S.dCour)?'🎙 La télé joue la vidéo avec l\'enregistrement de l\'équipe.':'Pas d\'enregistrement : l\'équipe double en direct, la vidéo passe sans le son.')+'</p>'+vidBtns("d"+S.dScene+"-"+S.dCour,20)+'<button class="btn clair" data-a="dsuiv">'+(S.dCour<S.n-1?'Équipe suivante':'🗳️ Ouvrir le vote')+'</button></div>';
     off=!fini;}
   if(e==="degu")h='<div class="carte"><h4>Ingrédients trouvés (sur 15)</h4><p>3 préparations de 5 ingrédients. Les équipes répondent sur leur téléphone, le temps est noté tout seul.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+' <span class="mini">'+ms(val(S.deguT,k,(TEMPS_DEGU[k]||600)))+'</span></span>'+stepper("degu:"+k,val(S.degu,k,(DEGU0[k]||0)))+'</div>').join("")+'</div>';
   if(e==="sond"){const s=SONDAGE[S.sq];h='<div class="carte"><h4>'+(S.sq<SONDAGE.length?'Question '+(S.sq+1)+' / '+SONDAGE.length:'Quiz terminé')+'</h4>'+(s?'<p>'+esc(s.q)+'</p><p class="mini">Réponse calculée à partir du questionnaire du hall : '+esc(s.t==="eq"?nomEq(s.rep%S.n):s.rep)+'. L\'équipe la plus proche compte une bonne réponse de plus au Quiz.</p>':'')+'</div>';
@@ -331,6 +331,10 @@ const lienVid=id=>{const P=D.prep||{};if(!id)return "";if(id==="rire")return (cl
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null;};
 let VL={id:null,t:null,joue:null};
 function ytCmd(f,a){const i=document.querySelector("#vlay iframe");if(i&&i.contentWindow)i.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:a||[]}),"*");}
+let VOIX={};
+const cleVoix=id=>{const m=String(id||"").match(/^d(\d)-(\d+)$/);return m&&KEYS[+m[2]]!=null?KEYS[+m[2]]+"_"+m[1]:null;};
+const aVoix=(sc,k)=>{const g=(D.jeu||{})[KEYS[k]]||{};return !!(g.dbl&&g.dbl[sc]);};
+setInterval(()=>{const a=document.getElementById("vaud"),v=document.querySelector("#vlay video");if(a&&v&&v.ended&&!a.paused)a.pause();if(a&&v&&!v.paused&&!a.paused&&Math.abs(a.currentTime-v.currentTime)>0.25)a.currentTime=v.currentTime;},500);
 function majVideo(){if(ROLE!=="tv")return;const box=$("tvbox");let L=$("vlay");
   if(V.id!=="rire")RI=0;if(RSKIP===null)RSKIP=V.skip||0;if((V.skip||0)!==RSKIP){RSKIP=V.skip||0;if(V.id==="rire"&&RI<clipsRire().length-1){RI++;VL.joue=null;}}
   if(V.id==="rire"&&VL.t!==V.t&&V.pos===0&&RI!==0){RI=0;}
@@ -344,8 +348,10 @@ function majVideo(){if(ROLE!=="tv")return;const box=$("tvbox");let L=$("vlay");
     document.body.appendChild(L);VL={id:VK(),t:V.t,joue:null};const f=L.querySelector("iframe");if(f)f.addEventListener("load",()=>{try{f.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*");}catch(e){}setTimeout(()=>{VL.joue=null;majVideo();},600);});
     const vv=L.querySelector("video");if(vv){vv.addEventListener("ended",suivantRire);if(CL.fin)vv.addEventListener("timeupdate",()=>{if(vv.currentTime>=CL.fin){vv.pause();suivantRire();}});}}
   const vid=L.querySelector("video");
-  if(VL.t!==V.t&&V.pos===0){VL.t=V.t;if(vid)vid.currentTime=CL.deb||0;else ytCmd("seekTo",[CL.deb||0,true]);}
-  if(VL.joue!==V.joue){VL.joue=V.joue;if(vid){if(V.joue)vid.play().catch(()=>{});else vid.pause();}else ytCmd(V.joue?"playVideo":"pauseVideo");}}
+  {const ck=cleVoix(V.id),vx=ck&&VOIX[ck];let au=document.getElementById("vaud");if(vx&&vx.d){if(!au||au.dataset.k!==ck+vx.t){if(au)au.remove();au=document.createElement("audio");au.id="vaud";au.dataset.k=ck+vx.t;au.src=vx.d;au.preload="auto";L.appendChild(au);VL.joue=null;}}else if(au)au.remove();}
+  const AU=document.getElementById("vaud");
+  if(VL.t!==V.t&&V.pos===0){VL.t=V.t;if(vid)vid.currentTime=CL.deb||0;else ytCmd("seekTo",[CL.deb||0,true]);if(AU)AU.currentTime=0;}
+  if(VL.joue!==V.joue){VL.joue=V.joue;if(vid){if(V.joue){if(AU)AU.currentTime=vid.currentTime;vid.play().catch(()=>{});if(AU)AU.play().catch(()=>{});}else{vid.pause();if(AU)AU.pause();}}else{ytCmd(V.joue?"playVideo":"pauseVideo");if(AU){if(V.joue)AU.play().catch(()=>{});else AU.pause();}}}}
 if(ROLE==="tv"){const b=document.createElement("button");b.textContent="🔊 Touchez ici une fois pour activer le son";b.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;border:0;border-radius:99px;padding:10px 18px;font:800 15px system-ui;background:#FFC531;color:#1F2A44;cursor:pointer";b.onclick=()=>{const a=new Audio();a.play().catch(()=>{});b.remove();};document.body.appendChild(b);}
 /* ---------- Données en direct ---------- */
 const EMO=["🟣","🟠","🟢","🩷","🔵","🟡","🟤","⚪"],ENI=["fragments","superpose","biblio","fils","morse"],REC=["carte","flou","indices","flash","piece"];
@@ -379,6 +385,7 @@ function majDonnees(){const jeu=D.jeu||{},eqs=D.equipes||{},jo=Object.values(D.j
 function brancher(){FB.ecart(o=>{OFF=o;});
   const suivre=(p,cle)=>FB.ecouter(p,v=>{D[cle]=v||{};if(cle==="jeu"&&Array.isArray(v)){const o={};v.forEach((x,i)=>{if(x)o[i]=x;});D.jeu=o;}majDonnees();rendre();});
   suivre("jeu","jeu");suivre("equipes","equipes");suivre("joueurs","joueurs");suivre("revVotes","votes");suivre("degu","degu");suivre("prep","prep");
+  if(ROLE==="tv")FB.ecouter("voix",x=>{VOIX=x||{};majVideo();});
   if(ROLE==="tv")FB.ecouter("rev",r=>{if(!r)return;Object.keys(S).forEach(k=>{if(typeof S[k]==="object"&&S[k]&&!Array.isArray(S[k]))S[k]={};});Object.assign(S,r.S||{});["rire","liste","lecteurs","votes","degu","deguT"].forEach(k=>{if(!S[k])S[k]={};});Object.assign(V,r.V||{id:null,joue:false});majDonnees();rendre();});
   else FB.lire("rev").then(r=>{if(r&&r.S){Object.assign(S,r.S);["rire","liste","lecteurs","votes","degu","deguT"].forEach(k=>{if(!S[k])S[k]={};});}if(r&&r.V)Object.assign(V,r.V);if(S.dec>0)S.dec=0;window.REV_PRET=true;majDonnees();rendre();});}
 if(window.FB)brancher();else addEventListener("fb-pret",brancher);
