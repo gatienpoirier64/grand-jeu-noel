@@ -45,7 +45,7 @@ let MOI={nom:"",eq:null,key:null};const MID=localStorage.getItem("noel-id");
 const CLE="noel-rev-joueur";
 let J=JSON.parse(localStorage.getItem(CLE)||"null")||{votes:{},degu:{},prep:0,quiz:{}};let ETAT=null;
 let CLEJ=CLE;const sauver=()=>localStorage.setItem(CLEJ,JSON.stringify(J));
-let E=null;
+let E=null,TEAMD={};
 function lire(){E=ETAT;if(E&&E.keys&&MOI.key!=null)MOI.eq=E.keys.indexOf(MOI.key);}
 const nomEq=k=>E&&E.eqs[k]?E.eqs[k][1]+" "+E.eqs[k][0]:"";
 const ecr=(etq,titre,big,txt,extra)=>'<div class="ecr">'+(etq?'<p class="etq">'+etq+'</p>':'')+(big?'<div class="big">'+big+'</div>':'')+'<h1>'+titre+'</h1>'+(txt?'<p>'+txt+'</p>':'')+(extra||'')+'</div>';
@@ -66,22 +66,22 @@ function vue(){
       return ecr("Vote · vidéo "+v+" / 3","Qui était le plus drôle ?","🗳️","Pas ta propre équipe.",'<div class="liste">'+E.eqs.map((q,k)=>k===MOI.eq?'':'<button class="btn clair" data-a="vote" data-k="'+k+'">'+esc(q[1]+" "+q[0])+'</button>').join("")+'</div>');}
     if(E.dCour===MOI.eq)return ecr("Le doublage · vidéo "+v+" / 3","À vous !","🎙️","Doublez la vidéo qui passe à la télé, sans le son. Le plus drôle l'emporte.");
     return ecr("Le doublage · vidéo "+v+" / 3",esc(nomEq(E.dCour))+" double","🍿");}
-  if(e==="degu"){const p=J.prep,d=J.degu[p]||{};const env=d.env;
-    return '<div class="ecr" style="justify-content:flex-start"><p class="etq">La dégustation</p><h1>Quels ingrédients ?</h1><div class="seg">'+[0,1,2].map(i=>'<button data-a="prep" data-k="'+i+'" aria-pressed="'+(p===i)+'">Préparation '+(i+1)+(J.degu[i]&&J.degu[i].env?' ✓':'')+'</button>').join("")+'</div>'+
-      (env?'<div class="ok">✓ Réponses envoyées pour la préparation '+(p+1)+'</div>':'<div class="liste">'+[0,1,2,3,4].map(i=>'<input id="ing'+i+'" placeholder="Ingrédient '+(i+1)+'" value="'+esc((d.r||[])[i]||"")+'">').join("")+'<button class="btn" data-a="degu">Envoyer</button></div>')+'</div>';}
+  if(e==="degu"){const p=J.prep||0,l=Object.values(((TEAMD||{})[p])||{}).filter(Boolean).sort((a,b)=>(a.t||0)-(b.t||0)),reste=6-l.length;
+    return '<div class="ecr" style="justify-content:flex-start"><p class="etq">La dégustation</p><h1>Quels ingrédients ?</h1><div class="seg">'+[0,1,2].map(i=>'<button data-a="prep" data-k="'+i+'" aria-pressed="'+(p===i)+'">Préparation '+(i+1)+'</button>').join("")+'</div><div class="liste">'+l.map(x=>'<div class="ok" style="text-align:left">'+esc(x.r)+'</div>').join("")+(reste>0?'<input id="ing" placeholder="Un ingrédient" autocomplete="off" enterkeyhint="send"><button class="btn" data-a="degu">Proposer · encore '+reste+'</button>':'<div class="ok">Les 6 propositions de votre équipe sont envoyées.</div>')+'</div></div>';}
   if(e==="sond")return E.sq>=E.nbSq?ecr("Le quiz","Fin du quiz","🎉"):ecr("Le quiz · question "+(E.sq+1)+" / "+E.nbSq,"Regardez la télé","📺");
   if(e==="pts"){if(E.champ)return ecr("Le grand jeu de Noël","Bravo à tous !","🏆",E.champ.map(nomEq).map(esc).join(" et ")+" remportent le grand jeu de Noël.");
     return ecr("La révélation","Regardez la télé","📺");}
   return "";}
-function rendre(){lire();$("moi").textContent=MOI.nom+" · "+(E&&E.eqs[MOI.eq]?E.eqs[MOI.eq][1]+" "+E.eqs[MOI.eq][0]:"");const h=vue(),c=$("corps");if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h;}}
+function rendre(){lire();$("moi").textContent=MOI.nom+" · "+(E&&E.eqs[MOI.eq]?E.eqs[MOI.eq][1]+" "+E.eqs[MOI.eq][0]:"");const h=vue(),c=$("corps");if(c.dataset.h!==h){const ii=$("ing"),iv=ii?ii.value:"",fo=ii&&document.activeElement===ii;c.innerHTML=h;c.dataset.h=h;const ni=$("ing");if(ni&&iv){ni.value=iv;}if(ni&&fo)ni.focus();}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,k=b.dataset.k;
   if(a==="vote"){J.votes[E.dScene]=+k;FB.ecrire("revVotes/"+E.dScene+"/"+MID,E.keys[+k]);}
   if(a==="prep")J.prep=+k;
-  if(a==="degu"){const r=[0,1,2,3,4].map(i=>$("ing"+i).value.trim());J.degu[J.prep]={r,env:true};FB.ecrire("degu/"+MOI.key+"/"+J.prep,{r,t:FB.heure(),par:MID});}
+  if(a==="degu"){const i=$("ing"),v=i?i.value.trim():"";if(!v||MOI.key==null)return;const p=J.prep||0,n=Object.values(((TEAMD||{})[p])||{}).filter(Boolean).length;if(n>=6)return;i.value="";FB.ajouter("deguP/"+MOI.key+"/"+p,{r:v,t:FB.heure(),par:MID});}
   if(a==="rep")J.quiz[E.sq]=+k;
   if(a==="rep-n"){const v=$("rep").value.trim();if(!v)return;J.quiz[E.sq]=v;}
   sauver();rendre();});
-function brancher(){FB.ecouter("id",id=>{const c="noel-rev-joueur-"+(id||"0");try{J=JSON.parse(localStorage.getItem(c)||"null")||{votes:{},degu:{},prep:0,quiz:{}};}catch(e){}CLEJ=c;rendre();});FB.ecouter("joueurs/"+MID,j=>{if(j){MOI.nom=j.nom;MOI.key=j.eq;}rendre();});FB.ecouter("rev/j",v=>{ETAT=v;rendre();});}
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target&&ev.target.id==="ing"){const b=document.querySelector('[data-a="degu"]');if(b)b.click();}});
+function brancher(){FB.ecouter("id",id=>{const c="noel-rev-joueur-"+(id||"0");try{J=JSON.parse(localStorage.getItem(c)||"null")||{votes:{},degu:{},prep:0,quiz:{}};}catch(e){}CLEJ=c;rendre();});FB.ecouter("joueurs/"+MID,j=>{if(j){MOI.nom=j.nom;if(MOI.key!==j.eq){MOI.key=j.eq;FB.ecouter("deguP/"+j.eq,v=>{TEAMD=v||{};rendre();});}}rendre();});FB.ecouter("rev/j",v=>{ETAT=v;rendre();});}
 if(window.FB)brancher();else addEventListener("fb-pret",brancher);
 rendre();
 })();

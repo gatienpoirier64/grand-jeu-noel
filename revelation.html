@@ -282,7 +282,7 @@ function tel(){const e=ETAPES[S.i][0],E=EQ();let h="",bouton="Étape suivante",o
     else if(S.dVote)h='<div class="carte"><h4>Vote · vidéo '+v+' sur 3</h4><p>Chaque joueur vote sur son téléphone pour l\'équipe la plus drôle, sauf la sienne. Les votes restent cachés.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span>'+stepper("votes:"+S.dScene+"-"+k,votesV(S.dScene,k))+'</div>').join("")+'<button class="btn" data-a="dsuiv">'+(v<3?'Clore le vote, vidéo suivante':'Clore le dernier vote')+'</button></div>';
     else h='<div class="carte"><h4>Vidéo '+v+' sur 3 · '+esc(nomEq(S.dCour))+'</h4><p>'+(aVoix(S.dScene,S.dCour)?'🎙 La télé joue la vidéo avec l\'enregistrement de l\'équipe. <button class="btn clair" style="width:auto;padding:6px 10px;margin:6px 0 0" data-a="v-ici">🎧 Écouter ici</button>':'Pas d\'enregistrement : l\'équipe double en direct, la vidéo passe sans le son.')+'</p>'+vidBtns("d"+S.dScene+"-"+S.dCour,20)+'<button class="btn clair" data-a="dsuiv">'+(S.dCour<S.n-1?'Équipe suivante':'🗳️ Ouvrir le vote')+'</button></div>';
     off=!fini;}
-  if(e==="degu")h='<div class="carte"><h4>Ingrédients trouvés (sur 15)</h4><p>3 préparations de 5 ingrédients. Les équipes répondent sur leur téléphone, le temps est noté tout seul.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+' <span class="mini">'+ms(val(S.deguT,k,(TEMPS_DEGU[k]||600)))+'</span></span>'+stepper("degu:"+k,val(S.degu,k,(DEGU0[k]||0)))+'</div>').join("")+'</div>';
+  if(e==="degu")h=deguCarte();
   if(e==="sond"){const s=SONDAGE[S.sq];h='<div class="carte"><h4>'+(S.sq<SONDAGE.length?'Question '+(S.sq+1)+' / '+SONDAGE.length:'Quiz terminé')+'</h4>'+(s?'<p>'+esc(s.q)+'</p><p class="mini">Réponse calculée à partir du questionnaire du hall : '+esc(s.t==="eq"?nomEq(s.rep%S.n):s.rep)+'. L\'équipe la plus proche compte une bonne réponse de plus au Quiz.</p>':'')+'</div>';
     bouton=S.sq>=SONDAGE.length?"Passer aux points":S.sqv===0?"Montrer les réponses des équipes":S.sqv===1?"Dévoiler la bonne réponse":"Question suivante";}
   if(e==="pts"){const n=S.rv;h='<div class="carte"><h4>Les points, épreuve par épreuve</h4><p>La télé montre les points de chaque épreuve, un par un, sans les additionner. Le total n\'apparaît qu\'à la fin.</p>'+BAREME.map((b,j)=>'<div class="ln"><span>'+(j<n?"✓ ":"")+esc(b[0])+'</span></div>').join("")+'</div>'+(n>=1&&n<=7?'<div class="carte"><h4>'+esc(BAREME[n-1][0])+' · points</h4>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' <span class="mini">'+esc(BAREME[n-1][2](k))+'</span></span><b>+'+ptsEp(n-1,k)+'</b></div>').join("")+'</div>':'')+'<div class="carte"><h4>Total (caché sur la télé jusqu\'à la fin)</h4>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span><b>'+totalJusqua(k,Math.min(n,7))+'</b></div>').join("")+'</div>';bouton=n<BAREME.length?"Dévoiler : "+BAREME[n][0]:n===BAREME.length?"🏆 Dévoiler le total":"Fin de la révélation";off=n>BAREME.length;}
@@ -310,6 +310,7 @@ document.addEventListener("click",ev=>{if(ROLE==="tv")return;const b=ev.target.c
   if(a==="lec-x")S.lec=null;
   if(a==="v-play"){const [id,d]=k.split("|");if(V.id!==id||V.pos>=V.dur){V.id=id;V.dur=+d;V.pos=0;}V.t=now();V.joue=true;}
   if(a==="v-ici"){ecouterIci(S.dScene,S.dCour);return;}
+  if(a==="dg-ok"){const [ek,p,id,v]=k.split("|"),x=(((D.deguP||{})[ek]||{})[p]||{})[id];if(x){const val=v==="1";FB.ecrire("deguP/"+ek+"/"+p+"/"+id+"/ok",x.ok===val?null:val);}return;}
   if(a==="v-skip"){V.skip=(V.skip||0)+1;}
   if(a==="v-pause"){V.pos=vidPos();V.joue=false;}
   if(a==="v-debut"){const [id,d]=k.split("|");V.id=id;V.dur=+d;V.pos=0;V.t=now();V.joue=true;}
@@ -346,6 +347,10 @@ function ecouterIci(sc,k){const cle=KEYS[k]+"_"+sc;Promise.all([FB.lire("voix/"+
   document.body.appendChild(z);const Vd=z.querySelector("video"),A=z.querySelector("audio");
   const sy=setInterval(()=>{if(Vd&&!Vd.paused&&!A.paused&&Math.abs(A.currentTime-Vd.currentTime)>0.25)A.currentTime=Vd.currentTime;if(Vd&&Vd.ended)A.pause();},500);
   z.onclick=ev=>{ev.stopPropagation();const t=ev.target.closest("[data-z]");if(!t)return;if(t.dataset.z==="x"){clearInterval(sy);A.pause();if(Vd)Vd.pause();z.remove();return;}A.currentTime=0;if(Vd){Vd.currentTime=0;Vd.play().catch(()=>{});}A.play().catch(()=>{});};});}
+function deguCarte(){const E=EQ(),P=[0,1,2],ING=(D.prep&&D.prep.degu)||DEGU_L;
+  return '<div class="carte"><h4>Les propositions</h4><p>Chaque équipe propose jusqu\'à 6 ingrédients par préparation. Touche ✓ si c\'est juste, ✗ sinon (touche encore pour annuler). Le score se met à jour tout seul.</p></div>'+E.map((q,k)=>{const dp=(D.deguP||{})[KEYS[k]]||{};
+    return '<div class="carte"><h4>'+q[1]+' '+esc(q[0])+' · '+(DEGU0[k]||0)+' / 15</h4>'+P.map(p=>{const l=Object.entries(dp[p]||{}).filter(([id,x])=>x).sort((a,b)=>(a[1].t||0)-(b[1].t||0));
+      return '<p class="mini" style="margin:6px 0 2px"><b>Préparation '+(p+1)+'</b> · '+esc([].concat(ING[p]||[]).join(", "))+'</p>'+(l.length?l.map(([id,x])=>'<div class="ln"><span class="nm">'+esc(x.r)+' <span class="mini">'+(S.deguT0&&x.t?ms(Math.max(0,(x.t-S.deguT0)/1000)):'')+'</span></span><span style="display:flex;gap:6px"><button class="btn'+(x.ok===true?'':' clair')+'" style="width:auto;padding:6px 12px;margin:0" data-a="dg-ok" data-k="'+KEYS[k]+'|'+p+'|'+id+'|1">✓</button><button class="btn'+(x.ok===false?'':' clair')+'" style="width:auto;padding:6px 12px;margin:0;'+(x.ok===false?'background:#c0392b;color:#fff':'')+'" data-a="dg-ok" data-k="'+KEYS[k]+'|'+p+'|'+id+'|0">✗</button></span></div>').join(""):'<p class="mini" style="margin:0">Rien pour l\'instant.</p>');}).join("")+'</div>';}).join("");}
 function majVideo(){if(ROLE!=="tv")return;const box=$("tvbox");let L=$("vlay");
   if(V.id!=="rire")RI=0;if(RSKIP===null)RSKIP=V.skip||0;if((V.skip||0)!==RSKIP){RSKIP=V.skip||0;if(V.id==="rire"&&RI<clipsRire().length-1){RI++;VL.joue=null;}}
   if(V.id==="rire"&&VL.t!==V.t&&V.pos===0&&RI!==0){RI=0;}
@@ -384,7 +389,7 @@ function majDonnees(){const jeu=D.jeu||{},eqs=D.equipes||{},jo=Object.values(D.j
     const rep2=((g.quiz&&g.quiz.w4&&g.quiz.w4.reps)||[]).slice(0,5);while(rep2.length<5)rep2.push(null);
     rep.concat(rep2).forEach((v,s)=>{if(!SONDAGE[s])return;if(v==null){SONDAGE[s].r[i]=null;return;}if(SONDAGE[s].t==="eq"){const x=KEYS.findIndex(kk=>norm((eqs[kk]||{}).nom||("Équipe "+(kk+1)))===norm(v));SONDAGE[s].r[i]=x<0?null:x;}else{const n=parseFloat(String(v).replace(",","."));SONDAGE[s].r[i]=isNaN(n)?null:n;}});
     [0,1,2].forEach(v=>{DV[v][i]=Object.values((D.votes||{})[v]||{}).filter(x=>x===k).length;});
-    const dg=(D.degu||{})[k]||{};let n=0,tm=0;Object.entries(dg).forEach(([p,x])=>{if(!x)return;const ok=(L[+p]||[]).map(norm);(x.r||[]).forEach(w=>{const z=norm(w);if(z&&ok.some(o=>o&&(z.includes(o)||o.includes(z))))n++;});tm=Math.max(tm,x.t||0);});
+    const dp=(D.deguP||{})[k]||{};let n=0,tm=0;Object.values(dp).forEach(pp=>{if(!pp)return;const vus=new Set();Object.values(pp).filter(Boolean).sort((a,b)=>(a.t||0)-(b.t||0)).forEach(x=>{if(x.ok===true){const z=norm(x.r);if(z&&!vus.has(z)&&vus.size<5){vus.add(z);n++;tm=Math.max(tm,x.t||0);}}});});
     DEGU0[i]=n;TEMPS_DEGU[i]=tm&&S.deguT0?Math.max(1,(tm-S.deguT0)/1000):600;});
   /* vraies réponses du quiz calculées depuis le questionnaire du hall */
   const somme=(q,k)=>jo.filter(j=>k==null||j.eq===k).reduce((a,j)=>a+(parseFloat((j.rep||{})[q])||0),0),oui=q=>jo.filter(j=>(j.rep||{})[q]==="oui").length;
@@ -396,7 +401,7 @@ function majDonnees(){const jeu=D.jeu||{},eqs=D.equipes||{},jo=Object.values(D.j
 function brancher(){FB.lire("id").then(id=>{window.PID=id||"";FB.ecouter("id",v=>{if((v||"")!==window.PID)location.reload();});brancher0();});}
 function brancher0(){FB.ecart(o=>{OFF=o;});
   const suivre=(p,cle)=>FB.ecouter(p,v=>{D[cle]=v||{};if(cle==="jeu"&&Array.isArray(v)){const o={};v.forEach((x,i)=>{if(x)o[i]=x;});D.jeu=o;}majDonnees();rendre();});
-  suivre("jeu","jeu");suivre("equipes","equipes");suivre("joueurs","joueurs");suivre("revVotes","votes");suivre("degu","degu");suivre("prep","prep");
+  suivre("jeu","jeu");suivre("equipes","equipes");suivre("joueurs","joueurs");suivre("revVotes","votes");suivre("degu","degu");suivre("deguP","deguP");suivre("prep","prep");
   if(ROLE==="tv")FB.ecouter("voix",x=>{VOIX=x||{};majVideo();});
   if(ROLE==="tv")FB.ecouter("rev",r=>{if(!r||(r.id||"")!==(window.PID||""))return;Object.keys(S).forEach(k=>{if(typeof S[k]==="object"&&S[k]&&!Array.isArray(S[k]))S[k]={};});Object.assign(S,r.S||{});["rire","liste","lecteurs","votes","degu","deguT"].forEach(k=>{if(!S[k])S[k]={};});Object.assign(V,r.V||{id:null,joue:false});majDonnees();rendre();});
   else FB.lire("rev").then(r=>{if(r&&(r.id||"")!==(window.PID||""))r=null;if(r&&r.S){Object.assign(S,r.S);["rire","liste","lecteurs","votes","degu","deguT"].forEach(k=>{if(!S[k])S[k]={};});}if(r&&r.V)Object.assign(V,r.V);if(S.dec>0)S.dec=0;if(S.lec&&S.lec.cd){S.lec.cd=null;S.lec.i=0;}window.REV_PRET=true;majDonnees();rendre();});}
