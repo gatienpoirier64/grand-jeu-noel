@@ -49,8 +49,8 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
   if(b.dataset.o){ON=b.dataset.o;rendre();}
   if(b.dataset.m){$("pop").classList.toggle("on");}
   if(b.dataset.ph){FB.ecrire("phase",b.dataset.ph);$("pop").classList.remove("on");}
-  if(b.id==="raz"){if(!raz){raz=1;b.textContent="Confirmer : tout effacer sauf la préparation";return;}raz=0;b.textContent="↺ Effacer la partie (garde la préparation)";
-    FB.lire("prep").then(p=>FB.ecrire("",{prep:p||null,phase:"hall",id:Math.random().toString(36).slice(2,8)})).then(()=>location.reload());}});
+  if(b.id==="raz"){if(!raz){raz=1;b.textContent="Confirmer : tout effacer sauf la préparation et ses photos";return;}raz=0;b.textContent="↺ Effacer la partie (garde la préparation)";
+    Promise.all([FB.lire("prep"),FB.lire("media")]).then(([p,m])=>FB.ecrire("",{prep:p||null,media:m||null,phase:"hall",id:Math.random().toString(36).slice(2,8)})).then(()=>location.reload());}});
 addEventListener("message",ev=>{const d=ev.data||{};if(d.onglet){ON=d.onglet;rendre();}});
 const base=location.href.replace(/orga\.html.*$/,"");$("l-j").href=base;$("l-j").textContent="📱 Lien joueurs : "+base.replace(/^https?:\/\//,"");$("l-t").href=base+"tele.html";$("l-t").textContent="📺 Lien télé : …/tele.html";
 function entrer(){$("pin").remove();rendre();FB.ecouter("phase",p=>{const n=p||"hall";if(n!==PH){const suivre=PH!==n;PH=n;if(suivre&&n!=="hall")ON=n;rendre();}});}
