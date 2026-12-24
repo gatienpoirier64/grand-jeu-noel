@@ -23,6 +23,8 @@ iframe{border:0;width:100%;height:100%;display:none;position:absolute;inset:0;ba
 <div class="pin" id="pin"><h1>Organisateur</h1><p>Entre ton code</p><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Code organisateur"></div>
 <nav id="nav"></nav>
 <div class="pop" id="pop">
+  <small>Pour démarrer une partie</small>
+  <ol style="margin:0;padding-left:18px;font-weight:600;font-size:13px;line-height:1.45"><li>Sur la télé (ou l'ordinateur branché dessus), ouvre le lien télé ci-dessous, puis « Plein écran ».</li><li>Les joueurs scannent le QR code affiché sur la télé.</li><li>Onglet Hall : quand tout le monde est là, valide les équipes, puis lance la partie.</li></ol>
   <small>Liens à partager</small>
   <a id="l-j" target="_blank">📱 Lien joueurs</a>
   <a id="l-t" target="_blank">📺 Lien télé</a>
@@ -41,7 +43,7 @@ const ONGLETS=[["prep","Préparation","preparation.html"],["hall","Hall","hall.h
 let PH="hall",ON=sessionStorage.getItem("noel-onglet")||"hall",raz=0;const F={};
 function frame(id){if(!F[id]){const o=ONGLETS.find(x=>x[0]===id),f=document.createElement("iframe");f.src=o[2];f.title=o[1];$("main").appendChild(f);F[id]=f;}return F[id];}
 function rendre(){sessionStorage.setItem("noel-onglet",ON);
-  $("nav").innerHTML=ONGLETS.map(o=>'<button data-o="'+o[0]+'" aria-current="'+(ON===o[0])+'">'+o[1]+(PH===o[0]?'<span class="pt" title="Phase en cours"></span>':'')+'</button>').join("")+'<button class="menu" data-m="1" aria-label="Menu">⋯</button>';
+  $("nav").innerHTML=ONGLETS.map(o=>'<button data-o="'+o[0]+'" aria-current="'+(ON===o[0])+'">'+o[1]+(PH===o[0]?'<span class="pt" title="Phase en cours"></span>':'')+'</button>').join("")+'<button class="menu" data-m="1" aria-label="Aide et liens">?</button>';
   Object.values(F).forEach(f=>f.classList.remove("on"));frame(ON).classList.add("on");}
 document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b){if(!ev.target.closest(".pop"))$("pop").classList.remove("on");return;}
   if(b.dataset.o){ON=b.dataset.o;rendre();}

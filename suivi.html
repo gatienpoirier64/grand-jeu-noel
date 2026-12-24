@@ -31,7 +31,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EN=["fragments","superpose","biblio","fils","morse"],RE=["carte","flou","indices","flash","piece"];
 const VAGUES=[["🤪","Quiz Équipes 1"],["🧮","Calcul mental 1"],["🏛️","Capitales 1"],["🎵","Blind test 1"],["🤪","Quiz Équipes 2"],["🏛️","Capitales 2"],["🧮","Calcul mental 2"],["🎵","Blind test 2"]];
-const DUREE=40;
+let DUREE=40;
 let JEU={},EQS={},JOUEURS={},OFF=0,conf=null;
 const now=()=>Date.now()+OFF;
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
@@ -57,7 +57,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
   if(a==="quiz"){const id="w"+b.dataset.k;K.forEach(k=>{const f=(JEU[k].force||[]).slice();if(!f.includes(id)){f.push(id);u[k+"/force"]=f;u[k+"/quiz/"+id+"/ouvAt"]=now()-JEU[k].t0;}});}
   if(a==="rev"){FB.ecrire("phase","rev");return;}
   if(Object.keys(u).length)FB.maj("jeu",u);});
-FB.ecart(o=>OFF=o);
+FB.ecart(o=>OFF=o);FB.ecouter("prep/duree",d=>{if(+d>0){DUREE=+d;rendre();}});
 FB.ecouter("jeu",v=>{JEU={};Object.entries(v||{}).forEach(([k,g])=>{if(g)JEU[k]=g;});rendre();});
 FB.ecouter("equipes",v=>{EQS=v||{};rendre();});
 FB.ecouter("joueurs",v=>{JOUEURS=v||{};rendre();});

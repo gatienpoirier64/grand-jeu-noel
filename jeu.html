@@ -251,7 +251,7 @@ function diff(){const avant=JSON.parse(DERNIER),u={},cles=new Set([...Object.key
     else u[k]=n===undefined?null:n;});return u;}
 function sauver(){if(MON_EQ==null)return;const u=diff();DERNIER=JSON.stringify(G);if(Object.keys(u).length)FB.maj("jeu/"+MON_EQ,u);}
 function recevoir(v){if(!v)return;const f=document.activeElement,fid=f&&f.id,fv=f&&f.value,ss=f&&f.selectionStart;
-  const d=neuf();G=Object.assign(d,v);G.eq=MON_EQ;["ep","ouv","quiz","dbl"].forEach(k=>{if(!G[k]||typeof G[k]!=="object")G[k]={};});if(!Array.isArray(G.liste)){const l=Array(20).fill("");Object.entries(G.liste||{}).forEach(([i,x])=>l[+i]=x);G.liste=l;}if(!Array.isArray(G.force))G.force=Object.values(G.force||{});
+  const d=neuf();G=Object.assign(d,v);G.eq=MON_EQ;["ep","ouv","quiz","dbl"].forEach(k=>{if(!G[k]||typeof G[k]!=="object")G[k]={};});Object.values(G.quiz).forEach(q=>{if(!q||typeof q!=="object")return;if(!Array.isArray(q.reps))q.reps=q.reps?Object.values(q.reps):[];if(q.qs&&!Array.isArray(q.qs))q.qs=Object.values(q.qs);(q.qs||[]).forEach(x=>{if(x&&typeof x==="object"){if(x.choix&&!Array.isArray(x.choix))x.choix=Object.values(x.choix);if(x.ops&&!Array.isArray(x.ops))x.ops=Object.values(x.ops);}});});Object.values(G.ep).forEach(e=>{if(e&&e.trouves&&!Array.isArray(e.trouves))e.trouves=Object.values(e.trouves);});if(!Array.isArray(G.liste)){const l=Array(20).fill("");Object.entries(G.liste||{}).forEach(([i,x])=>l[+i]=x);G.liste=l;}if(!Array.isArray(G.force))G.force=Object.values(G.force||{});
   DERNIER=JSON.stringify(G);majPlan();
   const pile=document.getElementById("pile"),st=pile&&pile.scrollTop;
   if(S.plein){rendrePlein&&rendrePlein();}else render();
