@@ -201,7 +201,7 @@ main.pile::-webkit-scrollbar{display:none}
 <script>
 /* ============ RÉGLAGES DE LA SOIRÉE (à adapter) ============ */
 const CONFIG={
-  duree:40,               /* minutes de la période en autonomie */
+  duree:30,               /* minutes de la période en autonomie */
   pin:"2512",             /* code de l'organisateur sur chaque téléphone */
   equipes:[["Les Renards","🦊"],["Les Lynx","🐈"],["Les Comètes","☄️"],["Les Corsaires","🏴‍☠️"]],
   quizFenetre:4,          /* minutes pour faire un quiz après qu'il est tombé */
@@ -305,7 +305,7 @@ const QUIZ={sondage:{nom:"Le quiz marrant",mot:"Équipes",ic:"🤪",txt:"Quelque
   calcul:{nom:"Calcul mental",mot:"Calcul mental",ic:"🧮",txt:"Cinq calculs. Les opérations défilent une par une : gardez le résultat en tête, puis tapez-le."},
   capitales:{nom:"Capitales",mot:"Capitales",ic:"🏛️",txt:"Un pays s'affiche : touchez l'initiale de sa capitale. Cinq pays."}};
 const VAGUES=[["sondage",0,"w0"],["calcul",0,"w1"],["capitales",0,"w2"],["sondage",1,"w4"],["capitales",1,"w5"],["calcul",1,"w6"]],NQ=()=>5;
-function tirerMoments(duree){const n=VAGUES.length,l=duree/n;return VAGUES.map((v,i)=>Math.round((i*l+1+Math.random()*Math.max(1,l-CONFIG.quizFenetre/2-1))*10)/10);}
+function tirerMoments(duree){const n=VAGUES.length,l=duree/n;return VAGUES.map((v,i)=>Math.round((i*l+0.5+Math.random()*Math.max(0,l-CONFIG.quizFenetre-0.5))*10)/10);}
 let PLAN=[];function majPlan(){PLAN=VAGUES.map((v,i)=>({id:v[2]||("w"+i),t:v[0],part:v[1],min:G.moments?G.moments[i]:1e9}));}
 function quizEtat(p){const q=G.quiz[p.id]||{};
   if(q.fait)return "fait";if(!G.t0)return "avenir";const e=ecoule();
