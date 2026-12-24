@@ -57,7 +57,7 @@ function vue(){
   if(e==="liste"){const L=E.lec;
     if(L&&L.i>-2&&L.eq===MOI.eq&&L.nom===MOI.nom)return ecr("La liste maudite","C'est toi qui lis !","😶","Mets-toi face à tout le monde. Les mots s'affichent sur la télé. Surtout, ne ris pas.");
     if(L&&L.i===-2)return ecr("La liste maudite","Qui va lire ?","🤔","L'organisateur choisit le lecteur.");
-    if(L)return ecr("La liste maudite",esc(L.nom)+" lit la liste de "+esc(nomEq(L.k)),"🤫","Fais-le craquer… sans toucher.");
+    if(L)return ecr("La liste maudite",(L.nom?esc(L.nom)+" lit la liste de ":"La liste de ")+esc(nomEq(L.k)),"🤫","Fais-le craquer… sans toucher.");
     return ecr("Ensemble","La liste maudite","📜");}
   if(e==="doubl"){const v=E.dScene+1;
     if(E.dScene>=3)return ecr("Le doublage","Merci les artistes !","🎬");

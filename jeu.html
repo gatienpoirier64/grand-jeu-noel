@@ -269,7 +269,7 @@ function appliquerPrep(P){if(!P)return;try{const C=CONFIG;if(P.duree)C.duree=+P.
   if(P.indices){if(P.indices.code)RC("indices").code=String(P.indices.code);if(P.indices.liste)RC("indices").indices=P.indices.liste;}
   if(P.flash&&P.flash.code)RC("flash").code=String(P.flash.code);
   if(P.piece){if(P.piece.codes)RC("piece").codes=P.piece.codes.map(String);}
-  if(P.sondage)P.sondage.forEach((x,i)=>{const t=C.sondage[i];if(!t||!x)return;if(x.q)t.q=x.q;});
+  if(P.sondage)P.sondage.forEach((x,i)=>{const t=C.sondage[i];if(!t||!x)return;if(x.q)t.q=x.q;if(x.t==="eq"&&t.t!=="eq"){t.t="eq";if(!Array.isArray(t.rep))t.rep=[];}else if(x.t==="n"&&t.t==="eq"){t.t="n";t.rep=0;t.tol=0;}});
  }catch(e){console.error(e);}}
 const AUDIO={};
 function appliquerMedia(M,P){if(!M)M={};try{const RC=id=>CONFIG.recherches.find(r=>r.id===id);
