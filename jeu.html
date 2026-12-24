@@ -189,6 +189,7 @@ main.pile::-webkit-scrollbar{display:none}
 .engrenage{flex:none;width:48px;height:48px;border-radius:14px;border:2px solid #ffffff40;background:#ffffff1a;font-size:26px;line-height:1;cursor:pointer;display:grid;place-items:center;color:#fff}
 .qz-titre{font:800 64px/1 "Bricolage Grotesque",sans-serif;margin:0;color:var(--or)}
 .qz-mot{font:800 30px "Bricolage Grotesque",sans-serif;margin:0 0 18px}
+[hidden]{display:none!important}#quiz{display:flex;flex-direction:column}#quiz .fiche-in{flex:1;display:flex;flex-direction:column}#quiz .qz{flex:1;align-content:center}
 .engrenage{display:none!important}
 </style>
 </head>
@@ -374,11 +375,15 @@ const drapeau=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)));
 
 const sansAccent=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function initiales(cap){const a=sansAccent(cap)[0].toUpperCase(),b=sansAccent(cap.replace(/^L(e|a|es) /,""))[0].toUpperCase();return [a,b];}
-function calculSuite(){for(;;){let v=rnd(2,9);const ops=[String(v)];let ok=true;for(let i=0;i<5;i++){const o=["+","−","×"][rnd(0,2)];let n;if(o==="×"){if(v>12){i--;continue;}n=2;v*=2;}else if(o==="+"){n=rnd(1,9);v+=n;}else{n=rnd(1,9);if(v-n<0){i--;continue;}v-=n;}ops.push(o+" "+n);}if(v<100)return {ops,rep:v};}}
+/* Comme dans l'ancien jeu : 8 nombres par suite, + − × ÷ (division seulement si elle tombe juste), résultat négatif possible, jamais deux fois la même opération dans une suite */
+function calculSuite(){for(;;){let v=rnd(2,9);const ops=[String(v)];let ok=true;
+  for(let i=0;i<7&&ok;i++){let o,n=0,t=0;do{o=["+","−","×","÷"][rnd(0,3)];if(o==="÷"){const ds=[2,3,4,5,6,7,8,9].filter(d=>v!==0&&v%d===0);n=ds.length?ds[rnd(0,ds.length-1)]:0;}else n=o==="×"?rnd(2,3):rnd(1,9);t++;}while((!n||ops.includes(o+" "+n)||(o==="×"&&Math.abs(v*n)>99))&&t<60);
+    if(!n||ops.includes(o+" "+n)){ok=false;break;}v=o==="+"?v+n:o==="−"?v-n:o==="×"?v*n:v/n;ops.push(o+" "+n);}
+  if(ok&&Math.abs(v)<100)return {ops,rep:v};}}
 const ordreFixe=(n,g)=>{const r=graine(g),a=Array.from({length:n},(x,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function preparerQuiz(t,part){const q={i:0,score:0,reps:[]},cinq=a=>a.slice(part*5,part*5+5);
   if(t==="blind")q.qs=cinq(ordreFixe(AIRS.length,(+CONFIG.pin||7)+1)).map(k=>({k,choix:melange([AIRS[k][0],...melange(AIRS.filter((x,j)=>j!==k).map(x=>x[0]).concat(LEURRES_AIRS)).slice(0,3)])}));
-  if(t==="calcul")q.qs=Array.from({length:5},calculSuite);
+  if(t==="calcul"){const deja=new Set();Object.values(G.quiz||{}).forEach(x=>(x&&x.qs||[]).forEach(y=>{if(y&&y.ops)deja.add([].concat(y.ops).join(" "));}));q.qs=[];while(q.qs.length<5){const c=calculSuite(),k=c.ops.join(" ");if(!deja.has(k)){deja.add(k);q.qs.push(c);}}}
   if(t==="capitales")q.qs=cinq(ordreFixe(CAPS.length,(+CONFIG.pin||7)+2)).map(k=>CAPS[k]);
   if(t==="sondage")q.qs=[0,1,2,3,4].map(k=>part*5+k);
   return q;}
@@ -472,15 +477,15 @@ function rendreQuiz(){let z=$("#quiz");if(!S.quiz){if(z)z.remove();return;}
     if(t==="blind"){const it=q.qs[i];h='<div class="qz">'+num+'<button class="q" style="width:120px;margin:0 auto;font-size:48px" data-a="air" aria-label="Écouter l\'air">▶</button><p class="note">Touchez pour écouter, autant de fois que vous voulez.</p><div class="choix">'+it.choix.map(c=>'<button data-a="rep" data-v="'+esc(c)+'">'+esc(c)+'</button>').join("")+'</div></div>';}
     if(t==="drapeaux"){const it=q.qs[i];h='<div class="qz">'+num+'<div class="drapeau" aria-label="Drapeau">'+drapeau(it.c)+'</div><div class="choix">'+it.choix.map(c=>'<button data-a="rep" data-v="'+esc(c)+'">'+esc(c)+'</button>').join("")+'</div></div>';}
     if(t==="capitales"){const it=q.qs[i];h='<div class="qz">'+num+'<p class="grand">'+esc(it[0])+'</p><p class="note">Touchez l\'initiale de sa capitale.</p><div class="lettres">'+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>'<button data-a="rep" data-v="'+l+'">'+l+'</button>').join("")+'</div></div>';}
-    if(t==="calcul"){h='<div class="qz">'+num+'<div class="vue" id="vue" aria-live="polite"></div><form class="saisie" data-form="calcul" id="f-calc" hidden><input id="calc" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Résultat" style="letter-spacing:.05em"><button class="btn or">OK</button></form></div>';}
+    if(t==="calcul"){h='<div class="qz">'+num+'<div class="vue" id="vue" aria-live="polite"></div><form class="saisie" data-form="calcul" id="f-calc" hidden><button type="button" class="btn" data-a="signe" aria-label="Changer le signe" style="flex:0 0 56px;background:#fff3;color:#fff">±</button><input id="calc" inputmode="numeric" autocomplete="off" aria-label="Résultat" style="letter-spacing:.05em"><button class="btn or">OK</button></form></div>';}
     if(t==="sondage"){const s=CONFIG.sondage[q.qs[i]];
       const champ=s.t==="eq"?'<div class="eqs">'+CONFIG.equipes.map(e=>'<button data-a="rep" data-v="'+esc(e[0])+'">'+e[1]+' '+esc(e[0])+'</button>').join("")+'</div>':'<form class="saisie" data-form="sondage"><input id="sd" inputmode="decimal" autocomplete="off" aria-label="Votre réponse" style="letter-spacing:.05em"><button class="btn or">OK</button></form>';
       h='<div class="qz">'+num+'<p class="grand" style="font-size:28px">'+esc(s.q)+'</p>'+champ+'</div>';}}
   z.innerHTML='<div class="fiche-in"><div class="fiche-h">'+(q.pret?'<span class="tag">⚡ Quiz</span>':'<span></span>')+''+(q.pret&&q.i<q.qs.length?'<span></span>':'<button class="x" data-a="qz-x" aria-label="Fermer">✕</button>')+'</div>'+h+'</div>';
   if(t==="calcul"&&q.pret&&q.i<q.qs.length)derouler();
   if(t==="blind"&&q.pret&&q.i<q.qs.length&&!q.joue){q.joue=true;}}
-let DER=0;function derouler(){const q=G.quiz[S.quiz],s=q.qs[q.i],id=++DER;let k=-3;const v=$("#vue");
-  const pas=()=>{if(id!==DER||!S.quiz||G.quiz[S.quiz]!==q)return;if(k<0){v.textContent=-k;v.style.opacity=.5;k++;setTimeout(pas,800);return;}v.style.opacity=1;if(k<s.ops.length){v.textContent=s.ops[k++];vibrer(15);setTimeout(pas,1300);}else{v.textContent="= ?";const f=$("#f-calc");f.hidden=false;$("#calc").focus();}};pas();}
+let DER=0;function derouler(){const q=G.quiz[S.quiz],s=q.qs[q.i],id=++DER;let k=q.i===0?-3:0;const v=$("#vue");
+  const pas=()=>{if(id!==DER||!S.quiz||G.quiz[S.quiz]!==q)return;if(k<0){v.textContent=-k;v.style.opacity=.5;k++;setTimeout(pas,1000);return;}v.style.opacity=1;if(k<s.ops.length){v.textContent=s.ops[k++];vibrer(15);setTimeout(pas,1000);}else{v.textContent="= ?";const f=$("#f-calc");f.hidden=false;$("#calc").focus();}};pas();}
 function repondre(v){const t=PLAN.find(x=>x.id===S.quiz).t,q=G.quiz[S.quiz],it=q.qs[q.i];let ok=false;
   if(t==="blind")ok=v===AIRS[it.k][0];
   if(t==="drapeaux")ok=v===it.rep;
@@ -494,7 +499,7 @@ function repondre(v){const t=PLAN.find(x=>x.id===S.quiz).t,q=G.quiz[S.quiz],it=q
 function rendrePlein(){let z=$("#plein");if(!S.plein){if(z)z.remove();return;}
   if(!z){z=document.createElement("div");z.id="plein";z.className="plein";z.setAttribute("role","dialog");document.body.appendChild(z);}
   let h="";const P=S.plein;
-  if(P.k==="fin")h='<div style="font-size:72px">🛋️</div><h1>Le temps est écoulé !</h1><p class="cons">Rejoignez tout le monde sur le canapé pour la révélation.</p><button class="lien" style="color:#ffffffaa" data-a="orga">Organisateur</button>';
+  if(P.k==="fin")h='<div style="font-size:72px">🛋️</div><h1>Le temps est écoulé !</h1><p class="cons">Rendez-vous dans le salon pour la révélation.</p><button class="lien" style="color:#ffffffaa" data-a="orga">Organisateur</button>';
   if(P.k==="lire"){const mots=G.liste.filter(m=>m.trim());if(P.i==null)h='<h1>La liste maudite</h1><p class="cons">Donnez le téléphone au lecteur. Il lit chaque mot à voix haute, puis touche « Mot suivant ». S\'il rit, touchez « Il a craqué ».</p><button class="btn or" data-a="lire-go">Commencer la lecture</button><button class="lien" style="color:#ffffffaa" data-a="plein-x">Retour</button>';
     else if(P.i>=mots.length||P.craque!=null)h='<div style="font-size:64px">'+(P.craque!=null?"😂":"😐")+'</div><h1>'+(P.craque!=null?"Il a craqué au mot "+(P.craque+1)+" !":"Il a tout lu sans rire !")+'</h1><button class="btn or" data-a="plein-x">Terminer</button>';
     else h='<p class="num" style="opacity:.7">Mot '+(P.i+1)+' / '+mots.length+'</p><p class="lecture">'+esc(mots[P.i])+'</p><button class="btn or" data-a="mot">Mot suivant</button><button class="btn clair" data-a="craque">😂 Il a craqué</button>';}
@@ -535,6 +540,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
   case "zcarte":{const x=trouver(S.fiche);zoom(grilleSvg(x.grille),"Ligne = chiffre · colonne = calcul");break;}
   case "zimg":{const x=trouver(S.fiche);zoom('<img src="'+photoDe(x.photos[+k],"Photo "+(+k+1))+'" alt="Photo '+(+k+1)+'">',"Photo "+(+k+1));break;}
   case "quiz":if(G.fin)break;ouvrirQuiz(k);majAlerte();break;
+  case "signe":{const c=$("#calc");if(c){c.value=c.value.startsWith("-")?c.value.slice(1):"-"+c.value;c.focus();}break;}
   case "qz-go":G.quiz[S.quiz].pret=true;G.quiz[S.quiz].debut=now();sauver();rendreQuiz();break;
   case "qz-x":S.quiz=null;DER++;if(AUD)AUD.pause();rendreQuiz();render();break;
   case "air":{const q=G.quiz[S.quiz];jouer(AUDIO[q.qs[q.i].k]||airWav(AIRS[q.qs[q.i].k][1]));break;}

@@ -50,9 +50,9 @@ function lire(){E=ETAT;if(E&&E.keys&&MOI.key!=null)MOI.eq=E.keys.indexOf(MOI.key
 const nomEq=k=>E&&E.eqs[k]?E.eqs[k][1]+" "+E.eqs[k][0]:"";
 const ecr=(etq,titre,big,txt,extra)=>'<div class="ecr">'+(etq?'<p class="etq">'+etq+'</p>':'')+(big?'<div class="big">'+big+'</div>':'')+'<h1>'+titre+'</h1>'+(txt?'<p>'+txt+'</p>':'')+(extra||'')+'</div>';
 function vue(){
-  if(!E)return ecr("","Tout le monde sur le canapé","🛋️");
+  if(!E)return ecr("","Rendez-vous dans le salon","🎄");
   const e=E.e;
-  if(e==="auto")return E.fin?ecr("Fin du jeu","Tout le monde sur le canapé !","🛋️"):ecr("","Jeu en cours","⏳");
+  if(e==="auto")return E.fin?ecr("Fin du jeu","Rendez-vous dans le salon !","🎄"):ecr("","Jeu en cours","⏳");
   if(e==="rire")return ecr("Ensemble","Essayez de ne pas rire","😐");
   if(e==="liste"){const L=E.lec;
     if(L&&L.i>-2&&L.eq===MOI.eq&&L.nom===MOI.nom)return ecr("La liste maudite","C'est toi qui lis !","😶","Mets-toi face à tout le monde. Les mots s'affichent sur la télé. Surtout, ne ris pas.");
