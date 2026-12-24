@@ -413,7 +413,7 @@ function ecran(E,idx){const v=["vert","rouge","bleu"][E.k==="en"?0:E.k==="re"?1:
     if(x.indices)w='<div class="ind" id="ind"></div>';
     if(x.codes)w='<div class="codes5" aria-label="'+(e.trouves||[]).length+' codes sur '+x.codes.length+'">'+x.codes.map((c,j)=>'<i class="'+(j<(e.trouves||[]).length?"on":"")+'"></i>').join("")+'</div>';
     return sec((e.ok?" ok":"")+(w&&!x.codes?" grand":""),'<span class="mis-tag">Recherche '+(E.i+1)+'</span><h2>'+esc(x.titre)+'</h2>'+(x.cons?'<p class="mis-txt">'+esc(x.cons)+'</p>':'')+w+saisie(x));}
-  if(E.k==="liste"){const n=G.liste.filter(m=>m.trim()).length;return sec(n===20?" ok":"",'<span class="mis-tag">À préparer</span><span class="mis-ic">😶</span><h2>La liste maudite</h2><p class="mis-txt">Écris 20 mots. Un joueur d\'une autre équipe devra les lire à voix haute sans rire. La première équipe à finir sa liste choisira qui la lira.</p><span class="mis-st">'+n+' / 20 mots</span><button class="btn or" data-a="prep" data-k="liste">'+(n?"Continuer la liste":"Écrire la liste")+'</button>');}
+  if(E.k==="liste"){const n=G.liste.filter(m=>m.trim()).length;return sec(G.lecteur?" ok":"",'<span class="mis-tag">À préparer</span><span class="mis-ic">😶</span><h2>La liste maudite</h2><p class="mis-txt">Écris 20 mots. Un joueur d\'une autre équipe devra les lire à voix haute sans rire. La première équipe à finir sa liste choisira qui la lira.</p><span class="mis-st">'+(G.lecteur?'✓ Validée · lue par '+esc(G.lecteur.nom||'?'):n+' / 20 mots')+'</span><button class="btn or" data-a="prep" data-k="liste">'+(n?"Continuer la liste":"Écrire la liste")+'</button>');}
   const sc=DBLV().map(v=>v.titre);
   return sec("",'<span class="mis-tag">À préparer</span><h2>Le doublage</h2><p class="mis-txt">Double les vidéos suivantes. Le plus drôle l’emportera.</p><div class="dbl">'+sc.map((t,j)=>'<button data-a="dbl" data-k="'+j+'"><span class="dbl-p">'+(G.dbl&&G.dbl[j]?'✓':'🎙')+'</span><span>'+(j+1)+'. '+esc(t)+'</span></button>').join("")+'</div>');}
 /* ---------- Doublage : chaque équipe enregistre sa voix sur la vidéo muette ---------- */
@@ -454,9 +454,15 @@ function lecteurDbl(j){const v=DBLV()[j];G.dbl=G.dbl||{};const z=document.create
 function vu(i){const E=ECRANS()[i];if(E&&E.x&&!G.ouv[E.x.id]&&!G.fin){G.ouv[E.x.id]=now();sauver();}}
 function contenu(){return ECRANS().map(ecran).join("");}
 function prepHtml(k){const eq=CONFIG.equipes[G.eq][0],n=G.liste.filter(m=>m.trim()).length;
-  if(k==="liste")return '<h2>La liste maudite</h2><p class="cons">Écrivez 20 mots. Au rassemblement, un joueur d\'une autre équipe devra les lire un par un, à voix haute, sans rire. Plus il craque tôt, plus son équipe recule au classement. La première équipe à finir sa liste choisira qui la lira.</p><div class="mots">'+G.liste.map((m,i)=>'<input aria-label="Mot '+(i+1)+'" placeholder="Mot '+(i+1)+'" maxlength="40" data-mot="'+i+'" value="'+esc(m)+'">').join("")+'</div><p style="font-weight:800" id="nmots">'+n+' / 20 mots</p>';
+  if(k==="liste")return '<h2>La liste maudite</h2><p class="cons">Écrivez 20 mots. Au rassemblement, un joueur d\'une autre équipe devra les lire un par un, à voix haute, sans rire. Plus il craque tôt, plus son équipe recule au classement. La première équipe à finir sa liste choisira qui la lira.</p><div class="mots">'+G.liste.map((m,i)=>'<input aria-label="Mot '+(i+1)+'" placeholder="Mot '+(i+1)+'" maxlength="40" data-mot="'+i+'" value="'+esc(m)+'">').join("")+'</div><p style="font-weight:800" id="nmots">'+n+' / 20 mots</p><div id="liste-fin" style="display:grid;gap:8px">'+listeFin()+'</div>';
   return '<h2>Le doublage</h2><p class="cons">Double les vidéos suivantes. Le plus drôle l’emportera.</p><ol class="scenes">'+(CONFIG.doublage[eq]||[]).map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol><textarea data-notes aria-label="Vos répliques" placeholder="Rôles et répliques, si vous voulez les noter…" style="font:600 16px \'Plus Jakarta Sans\',sans-serif;min-height:160px;padding:12px;border:0;border-radius:12px;width:100%;box-sizing:border-box">'+esc(G.notes)+'</textarea>';}
 
+function listeFin(){const n=G.liste.filter(m=>m.trim()).length,nomE=e=>(CONFIG.equipes[e]||["Équipe "+(+e+1)])[0];
+  if(G.lecteur)return '<p class="cons" style="margin:0">✓ Liste validée.'+(G.lecteur.id?' <b>'+esc(G.lecteur.nom)+'</b> ('+esc(nomE(G.lecteur.eq))+') la lira à la révélation.':'')+'</p><button class="btn clair" data-a="lec-chg">Changer de lecteur</button>';
+  if(S.choixLec){if(!S.choixLec.length)return '<p class="cons" style="margin:0">Aucun joueur d\'une autre équipe n\'est disponible.</p><button class="btn or" data-a="lec-seul">Valider sans choisir</button><button class="btn clair" data-a="lec-annul">Annuler</button>';
+    return '<p class="cons" style="margin:0"><b>Qui va lire votre liste ?</b> Choisissez un joueur d\'une autre équipe.</p>'+S.choixLec.map((c,i)=>'<button class="btn clair" data-a="lec-pick" data-k="'+i+'">'+esc(c.nom)+' · '+esc(nomE(c.eq))+'</button>').join("")+'<button class="btn clair" data-a="lec-annul">Annuler</button>';}
+  return '<button class="btn or" data-a="liste-ok"'+(n<20?' disabled':'')+'>Valider la liste</button>'+(n<20?'<p class="note" style="margin:0">Il faut les 20 mots pour valider.</p>':'');}
+function majListeFin(){const z=$("#liste-fin");if(z)z.innerHTML=listeFin();}
 /* ---------- fiche d'une épreuve ---------- */
 const trouver=id=>CONFIG.enigmes.find(x=>x.id===id)||CONFIG.recherches.find(x=>x.id===id);
 function rendreFiche(){let f=$("#fiche");if(!S.fiche){if(f)f.remove();return;}
@@ -561,6 +567,11 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
   case "lancer":if(G.eq==null)break;G.t0=now();G.moments=tirerMoments(CONFIG.duree);majPlan();sauver();render();break;
   case "prep":S.fiche="prep:"+k;rendreFiche();break;
   case "dbl":lecteurDbl(+k);break;
+  case "liste-ok":Promise.all([FB.lire("joueurs"),FB.lire("jeu")]).then(([jo,jeu])=>{const pris=new Set();Object.entries(jeu||{}).forEach(([kk,g])=>{if(g&&+kk!==MON_EQ&&g.lecteur&&g.lecteur.id)pris.add(g.lecteur.id);});S.choixLec=Object.entries(jo||{}).filter(([id,j])=>j&&j.eq!=null&&j.eq!==MON_EQ&&!pris.has(id)).map(([id,j])=>({id,nom:j.nom||"?",eq:j.eq}));majListeFin();});break;
+  case "lec-pick":{const c=(S.choixLec||[])[+k];if(!c)break;FB.lire("jeu").then(jeu=>{const deja=Object.entries(jeu||{}).some(([kk,g])=>g&&+kk!==MON_EQ&&g.lecteur&&g.lecteur.id===c.id);if(deja){alert(c.nom+" vient d'être choisi par une autre équipe.");S.choixLec=null;majListeFin();return;}G.lecteur=c;G.listeOk=now();S.choixLec=null;sauver();majListeFin();render();});break;}
+  case "lec-seul":G.lecteur={id:null,nom:"",eq:null};G.listeOk=now();S.choixLec=null;sauver();majListeFin();render();break;
+  case "lec-chg":G.lecteur=null;S.choixLec=null;sauver();majListeFin();render();break;
+  case "lec-annul":S.choixLec=null;majListeFin();break;
   case "ouvrir":if(G.fin){S.plein={k:"fin"};rendrePlein();break;}S.fiche=k;if(!G.ouv[k]){G.ouv[k]=now();sauver();}rendreFiche();break;
   case "fermer":S.fiche=null;if(AUD)AUD.pause();render();break;
   case "morse":{const x=CONFIG.enigmes.find(y=>y.morse),m=x.morse[+k];morseOuvrir(m[0],m[1]);break;}
@@ -588,7 +599,7 @@ document.addEventListener("submit",ev=>{ev.preventDefault();const f=ev.target.da
   if(f==="calcul"){const v=$("#calc").value;if(v.trim()==="")return;repondre(v.trim());}
   if(f==="sondage"){const v=$("#sd").value;if(v.trim()==="")return;repondre(v.trim());}
   if(f==="pin"){if($("#pin").value===CONFIG.pin){S.plein={k:"orga"};rendrePlein();}else{$("#pin").value="";toast("Code incorrect");}}});
-document.addEventListener("input",ev=>{const m=ev.target.dataset.mot;if(m!=null){G.liste[+m]=ev.target.value;sauver();const n=$("#nmots");if(n)n.textContent=G.liste.filter(x=>x.trim()).length+" / 20 mots";}
+document.addEventListener("input",ev=>{const m=ev.target.dataset.mot;if(m!=null){G.liste[+m]=ev.target.value;sauver();const n=$("#nmots");if(n)n.textContent=G.liste.filter(x=>x.trim()).length+" / 20 mots";majListeFin();}
   if(ev.target.dataset.notes!=null){G.notes=ev.target.value;sauver();}
   if(ev.target.id==="pin"&&ev.target.value.length>=CONFIG.pin.length)ev.target.form.requestSubmit();});
 /* L'équipe vient du hall : la partie démarre dès l'ouverture du téléphone */
