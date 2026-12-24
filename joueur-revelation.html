@@ -11,10 +11,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:radial-gradient(120% 70% at 50% 0%,#2b3a5e,var(--nuit) 55%,var(--nuit2));color:#fff;font:700 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
-.app{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 16px 24px}
+.app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:14px 16px 24px}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gris)}
 .top b{color:#fff}
-.ecr{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:20px 0;animation:in .35s ease-out}
+.ecr{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:20px 0}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 .etq{font-size:13px;font-weight:800;color:var(--or);letter-spacing:.04em;text-transform:uppercase;margin:0}
 h1{font:800 32px/1.05 "Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.02em}
@@ -47,36 +47,29 @@ let J=JSON.parse(localStorage.getItem(CLE)||"null")||{votes:{},degu:{},prep:0,qu
 let CLEJ=CLE;const sauver=()=>localStorage.setItem(CLEJ,JSON.stringify(J));
 let E=null,TEAMD={};
 function lire(){E=ETAT;if(E&&E.keys&&MOI.key!=null)MOI.eq=E.keys.indexOf(MOI.key);}
-const nomEq=k=>E&&E.eqs[k]?E.eqs[k][1]+" "+E.eqs[k][0]:"";
+const nomEq=k=>E&&E.eqs[k]?E.eqs[k][0]:"";
 const ecr=(etq,titre,big,txt,extra)=>'<div class="ecr">'+(etq?'<p class="etq">'+etq+'</p>':'')+(big?'<div class="big">'+big+'</div>':'')+'<h1>'+titre+'</h1>'+(txt?'<p>'+txt+'</p>':'')+(extra||'')+'</div>';
 function vue(){
   if(!E)return ecr("","Rendez-vous dans le salon","🎄");
   const e=E.e;
   if(e==="auto")return E.fin?ecr("Fin du jeu","Rendez-vous dans le salon !","🎄"):ecr("","Jeu en cours","⏳");
-  if(e==="rire")return ecr("Ensemble","Essayez de ne pas rire","😐");
-  if(e==="liste"){const L=E.lec;
-    if(L&&L.i>-2&&L.eq===MOI.eq&&L.nom===MOI.nom)return ecr("La liste maudite","C'est toi qui lis !","😶","Mets-toi face à tout le monde. Les mots s'affichent sur la télé. Surtout, ne ris pas.");
-    if(L&&L.i===-2)return ecr("La liste maudite","Qui va lire ?","🤔","L'organisateur choisit le lecteur.");
-    if(L)return ecr("La liste maudite",(L.nom?esc(L.nom)+" lit la liste de ":"La liste de ")+esc(nomEq(L.k)),"🤫","Fais-le craquer… sans toucher.");
-    return ecr("Ensemble","La liste maudite","📜");}
+  if(e==="rire")return ecr("","Essayez de ne pas rire");
+  if(e==="liste")return ecr("","La liste maudite");
   if(e==="doubl"){const v=E.dScene+1;
-    if(E.dScene>=3)return ecr("Le doublage","Merci les artistes !","🎬");
-    if(E.dVote){const deja=J.votes[E.dScene];
-      if(deja!=null)return ecr("Vote · vidéo "+v+" / 3","Vote envoyé","🗳️","Tu as voté pour "+esc(nomEq(deja))+". Attendez les autres.");
-      return ecr("Vote · vidéo "+v+" / 3","Qui était le plus drôle ?","🗳️","Pas ta propre équipe.",'<div class="liste">'+E.eqs.map((q,k)=>k===MOI.eq?'':'<button class="btn clair" data-a="vote" data-k="'+k+'">'+esc(q[1]+" "+q[0])+'</button>').join("")+'</div>');}
-    if(E.dCour===MOI.eq)return ecr("Le doublage · vidéo "+v+" / 3","À vous !","🎙️","Doublez la vidéo qui passe à la télé, sans le son. Le plus drôle l'emporte.");
-    return ecr("Le doublage · vidéo "+v+" / 3",esc(nomEq(E.dCour))+" double","🍿");}
-  if(e==="degu"){const p=J.prep||0,l=Object.values(((TEAMD||{})[p])||{}).filter(Boolean).sort((a,b)=>(a.t||0)-(b.t||0)),reste=6-l.length;
-    return '<div class="ecr" style="justify-content:flex-start"><p class="etq">La dégustation</p><h1>Quels ingrédients ?</h1><div class="seg">'+[0,1,2].map(i=>'<button data-a="prep" data-k="'+i+'" aria-pressed="'+(p===i)+'">Préparation '+(i+1)+'</button>').join("")+'</div><div class="liste">'+l.map(x=>'<div class="ok" style="text-align:left">'+esc(x.r)+'</div>').join("")+(reste>0?'<input id="ing" placeholder="Un ingrédient" autocomplete="off" enterkeyhint="send"><button class="btn" data-a="degu">Proposer · encore '+reste+'</button>':'<div class="ok">Les 6 propositions de votre équipe sont envoyées.</div>')+'</div></div>';}
-  if(e==="sond")return E.sq>=E.nbSq?ecr("Le quiz","Fin du quiz","🎉"):ecr("Le quiz · question "+(E.sq+1)+" / "+E.nbSq,"Regardez la télé","📺");
-  if(e==="pts"){if(E.champ)return ecr("Le grand jeu de Noël","Bravo à tous !","🏆",E.champ.map(nomEq).map(esc).join(" et ")+" remportent le grand jeu de Noël.");
-    return ecr("La révélation","Regardez la télé","📺");}
+    if(E.dVote&&E.dScene<3){const deja=J.votes[E.dScene];
+      if(deja!=null)return ecr("Vote · vidéo "+v+" / 3","Vote envoyé","","Tu as voté pour "+esc(nomEq(deja))+".");
+      return ecr("Vote · vidéo "+v+" / 3","Qui était le plus drôle ?","","Pas ta propre équipe.",'<div class="liste">'+E.eqs.map((q,k)=>k===MOI.eq?'':'<button class="btn clair" data-a="vote" data-k="'+k+'">'+esc(q[0])+'</button>').join("")+'</div>');}
+    return ecr("","Le doublage");}
+  if(e==="degu"){const TOP=E.degTop||{},lances=[0,1,2].filter(i=>TOP[i]);if(!lances.length)return ecr("","La dégustation","","Attendez le top de l'organisateur.");if(J.prep==null||!TOP[J.prep])J.prep=lances[lances.length-1];const p=J.prep,l=Object.values(((TEAMD||{})[p])||{}).filter(Boolean).sort((a,b)=>(a.t||0)-(b.t||0)),reste=6-l.length;
+    return '<div class="ecr" style="justify-content:flex-start"><p class="etq">La dégustation</p><h1>Quels ingrédients ?</h1><div class="seg">'+lances.map(i=>'<button data-a="prep" data-k="'+i+'" aria-pressed="'+(p===i)+'">Préparation '+(i+1)+'</button>').join("")+'</div><div class="liste">'+l.map(x=>'<div class="ok" style="text-align:left">'+esc(x.r)+'</div>').join("")+(reste>0?'<input id="ing" placeholder="Un ingrédient" autocomplete="off" enterkeyhint="send"><button class="btn" data-a="degu">Proposer · encore '+reste+'</button>':'<div class="ok">Les 6 propositions de votre équipe sont envoyées.</div>')+'</div></div>';}
+  if(e==="sond")return ecr("","Le quiz");
+  if(e==="pts")return ecr("","Les points");
   return "";}
-function rendre(){lire();$("moi").textContent=MOI.nom+" · "+(E&&E.eqs[MOI.eq]?E.eqs[MOI.eq][1]+" "+E.eqs[MOI.eq][0]:"");const h=vue(),c=$("corps");if(c.dataset.h!==h){const ii=$("ing"),iv=ii?ii.value:"",fo=ii&&document.activeElement===ii;c.innerHTML=h;c.dataset.h=h;const ni=$("ing");if(ni&&iv){ni.value=iv;}if(ni&&fo)ni.focus();}}
+function rendre(){lire();$("moi").textContent=MOI.nom+" · "+(E&&E.eqs[MOI.eq]?E.eqs[MOI.eq][0]:"");const h=vue(),c=$("corps");if(c.dataset.h!==h){const ii=$("ing"),iv=ii?ii.value:"",fo=ii&&document.activeElement===ii;c.innerHTML=h;c.dataset.h=h;const ni=$("ing");if(ni&&iv){ni.value=iv;}if(ni&&fo)ni.focus();}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,k=b.dataset.k;
   if(a==="vote"){J.votes[E.dScene]=+k;FB.ecrire("revVotes/"+E.dScene+"/"+MID,E.keys[+k]);}
   if(a==="prep")J.prep=+k;
-  if(a==="degu"){const i=$("ing"),v=i?i.value.trim():"";if(!v||MOI.key==null)return;const p=J.prep||0,n=Object.values(((TEAMD||{})[p])||{}).filter(Boolean).length;if(n>=6)return;i.value="";FB.ajouter("deguP/"+MOI.key+"/"+p,{r:v,t:FB.heure(),par:MID});}
+  if(a==="degu"){const i=$("ing"),v=i?i.value.trim():"";if(!v||MOI.key==null||!E||!(E.degTop||{})[J.prep])return;const p=J.prep,n=Object.values(((TEAMD||{})[p])||{}).filter(Boolean).length;if(n>=6)return;i.value="";FB.ajouter("deguP/"+MOI.key+"/"+p,{r:v,t:FB.heure(),par:MID});}
   if(a==="rep")J.quiz[E.sq]=+k;
   if(a==="rep-n"){const v=$("rep").value.trim();if(!v)return;J.quiz[E.sq]=v;}
   sauver();rendre();});

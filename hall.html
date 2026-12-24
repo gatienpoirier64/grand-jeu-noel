@@ -246,7 +246,7 @@ function tvHTML(){
  if(S.lance===1)return '<div class="ecr"><div class="decompte">'+S.dec+'</div></div>';
  if(S.lance===2){const r=Math.max(0,DUREE*60-Math.floor((nowS()-S.t0)/1000));return '<div class="ecr"><div class="mid"><div class="parti">C\'est parti !</div><div class="chrono" id="chr-tv">'+fmt(r)+'</div><p class="txt">Bonne chance à tous.</p></div></div>';}
  const q=S.phase==="questionnaire";
- return '<div class="ecr"><div class="mid" style="gap:3cqw"><div class="acc"><div class="qr">'+QR+'<b>Scannez pour jouer</b></div><div class="acc-d"><p class="rejoindre">Bienvenue au</p><div class="big">Le grand jeu de Noël</div><p class="txt">'+(q?'Les équipes sont formées. Répondez au questionnaire sur votre téléphone.':'Scannez le code, entrez votre prénom et rejoignez une équipe.')+'</p><span class="'+(q?'tv-etat':'compte')+'">'+(q?nbQuiz()+' / '+J.length+' questionnaires terminés':J.length+' joueur'+(J.length>1?'s':'')+' dans le hall')+'</span></div></div><div class="colonnes" style="grid-template-columns:repeat('+EQ.length+',1fr)">'+EQ.map((e,k)=>'<div class="col"><div class="col-h">'+photoHTML(k)+'<b>'+esc(nomEq(k))+'<small>'+membres(k).length+' joueur'+(membres(k).length>1?'s':'')+'</small></b></div><div class="noms">'+membres(k).map(x=>'<span>'+(q&&x.quiz?'✓ ':'')+esc(x.nom)+'</span>').join("")+'</div></div>').join("")+'</div></div></div>';
+ return '<div class="ecr"><div class="mid" style="gap:3cqw"><div class="acc"><div class="qr">'+QR+'<b>Scannez pour jouer</b></div><div class="acc-d"><p class="rejoindre">Bienvenue</p><div class="big">Le grand jeu de Noël</div><p class="txt">'+(q?'Les équipes sont formées. Répondez au questionnaire sur votre téléphone.':'Scannez le code, entrez votre prénom et rejoignez une équipe.')+'</p><span class="'+(q?'tv-etat':'compte')+'">'+(q?nbQuiz()+' / '+J.length+' questionnaires terminés':J.length+' joueur'+(J.length>1?'s':'')+' dans le hall')+'</span></div></div><div class="colonnes" style="grid-template-columns:repeat('+EQ.length+',1fr)">'+EQ.map((e,k)=>'<div class="col"><div class="col-h">'+photoHTML(k)+'<b>'+esc(nomEq(k))+'<small>'+membres(k).length+' joueur'+(membres(k).length>1?'s':'')+'</small></b></div><div class="noms">'+membres(k).map(x=>'<span>'+(q&&x.quiz?'✓ ':'')+esc(x.nom)+'</span>').join("")+'</div></div>').join("")+'</div></div></div>';
 }
 
 /* ---------- Téléphone joueur ---------- */
@@ -320,7 +320,7 @@ document.addEventListener("click",ev=>{
  else if(a==="conf"){S.conf=b.dataset.v;}
  else if(a==="annul"){S.conf=null;}
  else if(a==="valider"){S.conf=null;FB.maj("hall",{phase:"questionnaire"});}
- else if(a==="go"){S.conf=null;FB.maj("hall",{go:FB.heure()}).then(()=>FB.lire("hall/go")).then(go=>{const t0=go+3000,l=DUREE/8,u={phase:"jeu"};const mo=Array.from({length:8},(x,i)=>Math.round((i*l+1+Math.random()*Math.max(1,l-3))*10)/10);EQ.forEach((e,k)=>{if(membres(k).length)u["jeu/"+k]={t0,moments:mo,ajout:0,fin:false,liste:Array(20).fill("")};});setTimeout(()=>FB.maj("",u),3200);});}
+ else if(a==="go"){S.conf=null;FB.maj("hall",{go:FB.heure()}).then(()=>FB.lire("hall/go")).then(go=>{const t0=go+3000,l=DUREE/6,u={phase:"jeu"};const mo=Array.from({length:6},(x,i)=>Math.round((i*l+1+Math.random()*Math.max(1,l-3))*10)/10);EQ.forEach((e,k)=>{if(membres(k).length)u["jeu/"+k]={t0,moments:mo,ajout:0,fin:false,liste:Array(20).fill("")};});setTimeout(()=>FB.maj("",u),3200);});}
  rendre();
 });
 document.addEventListener("change",ev=>{

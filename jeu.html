@@ -283,8 +283,8 @@ function choisirEquipe(j){Promise.all([FB.lire("jeu"),FB.lire("equipes")]).then(
   if(!ks.length){document.getElementById("app").innerHTML='<div class="accueil"><h1>Le grand jeu de Noël</h1><p class="intro">La partie n\'a pas encore commencé.</p></div>';return;}
   document.getElementById("app").innerHTML='<div class="accueil"><h1>Le grand jeu de Noël</h1><p class="intro">Choisis ton équipe pour rejoindre la partie.</p>'+(nom?'':'<input id="rj-nom" placeholder="Ton prénom" maxlength="20" style="font:700 18px inherit;padding:12px;border-radius:12px;border:1.5px solid #ccc;width:100%;max-width:320px;margin-bottom:10px">')+'<div style="display:grid;gap:10px;width:100%;max-width:320px">'+ks.map(k=>'<button class="btn" style="padding:14px;border-radius:14px;border:0;font:800 17px inherit;background:#FFC531;color:#1F2A44" data-rj="'+k+'">'+String((eqs[k]||{}).nom||("Équipe "+(k+1))).replace(/[<>&"]/g,"")+'</button>').join("")+'</div></div>';
   document.querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>{const n=nom||((document.getElementById("rj-nom")||{}).value||"").trim();if(!n){document.getElementById("rj-nom").focus();return;}localStorage.setItem("noel-prenom",n);FB.maj("joueurs/"+MOI,{nom:n,eq:+b.dataset.rj,quiz:true,ts:FB.heure()});});});}
-function brancher(){FB.ecart(o=>OFF=o);FB.lire("prep").then(P=>{appliquerPrep(P);return FB.lire("media").then(M=>appliquerMedia(M,P));});CONFIG.equipes=Array.from({length:8},(e,k)=>["Équipe "+(k+1),"🎄"]);FB.lire("jeu").then(v=>{const ks=Object.keys(v||{}).filter(k=>(v||{})[k]).map(Number);if(ks.length)CONFIG.equipes.length=Math.max(...ks)+1;});
-  FB.ecouter("equipes",v=>{v=v||{};Object.entries(v).forEach(([k,e])=>{if(!e)return;CONFIG.equipes[k]=[e.nom||("Équipe "+(+k+1)),e.photo?'<img src="'+e.photo+'" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle">':"🎄"];});if(G.t0)render();});
+function brancher(){FB.ecart(o=>OFF=o);FB.lire("prep").then(P=>{appliquerPrep(P);return FB.lire("media").then(M=>appliquerMedia(M,P));});CONFIG.equipes=Array.from({length:8},(e,k)=>["Équipe "+(k+1),""]);FB.lire("jeu").then(v=>{const ks=Object.keys(v||{}).filter(k=>(v||{})[k]).map(Number);if(ks.length)CONFIG.equipes.length=Math.max(...ks)+1;});
+  FB.ecouter("equipes",v=>{v=v||{};Object.entries(v).forEach(([k,e])=>{if(!e)return;CONFIG.equipes[k]=[e.nom||("Équipe "+(+k+1)),e.photo?'<img src="'+e.photo+'" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle">':""];});if(G.t0)render();});
   FB.ecouter("joueurs/"+MOI,j=>{if(!j||j.eq==null){choisirEquipe(j);return;}
     if(MON_EQ===j.eq)return;MON_EQ=j.eq;
     FB.ecouter("jeu/"+MON_EQ,recevoir);});}
@@ -297,15 +297,15 @@ const ecoule=()=>G.t0?now()-G.t0:0;
 const reste=()=>Math.max(0,total()-ecoule());
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
-/* ---------- quiz : 8 vagues de 5 questions, aux mêmes moments sur tous les téléphones ----------
+/* ---------- quiz : 6 vagues de 5 questions, aux mêmes moments sur tous les téléphones ----------
    Les moments sont tirés au hasard au lancement de la partie (un par tranche de temps). */
 const QUIZ={sondage:{nom:"Le quiz marrant",mot:"Équipes",ic:"🤪",txt:"Cinq questions sur les participants. Répondez en équipe : les bonnes réponses ne seront dévoilées qu'à la révélation."},
   blind:{nom:"Blind test",mot:"Blind test",ic:"🎵",txt:"Cinq airs connus, joués au piano. Trouvez le titre de chacun. Montez le son !"},
   calcul:{nom:"Calcul mental",mot:"Calcul mental",ic:"🧮",txt:"Cinq calculs. Les opérations défilent une par une : gardez le résultat en tête, puis tapez-le."},
   capitales:{nom:"Capitales",mot:"Capitales",ic:"🏛️",txt:"Un pays s'affiche : touchez l'initiale de sa capitale. Cinq pays."}};
-const VAGUES=[["sondage",0],["calcul",0],["capitales",0],["blind",0],["sondage",1],["capitales",1],["calcul",1],["blind",1]],NQ=()=>5;
+const VAGUES=[["sondage",0,"w0"],["calcul",0,"w1"],["capitales",0,"w2"],["sondage",1,"w4"],["capitales",1,"w5"],["calcul",1,"w6"]],NQ=()=>5;
 function tirerMoments(duree){const n=VAGUES.length,l=duree/n;return VAGUES.map((v,i)=>Math.round((i*l+1+Math.random()*Math.max(1,l-CONFIG.quizFenetre/2-1))*10)/10);}
-let PLAN=[];function majPlan(){PLAN=VAGUES.map((v,i)=>({id:"w"+i,t:v[0],part:v[1],min:G.moments?G.moments[i]:1e9}));}
+let PLAN=[];function majPlan(){PLAN=VAGUES.map((v,i)=>({id:v[2]||("w"+i),t:v[0],part:v[1],min:G.moments?G.moments[i]:1e9}));}
 function quizEtat(p){const q=G.quiz[p.id]||{};
   if(q.fait)return "fait";if(!G.t0)return "avenir";const e=ecoule();
   const debut=G.force.includes(p.id)?q.ouvAt:p.min*60000;if(debut==null||e<debut)return "avenir";
@@ -534,7 +534,7 @@ function repondre(v){const t=PLAN.find(x=>x.id===S.quiz).t,q=G.quiz[S.quiz],it=q
 function rendrePlein(){let z=$("#plein");if(!S.plein){if(z)z.remove();return;}
   if(!z){z=document.createElement("div");z.id="plein";z.className="plein";z.setAttribute("role","dialog");document.body.appendChild(z);}
   let h="";const P=S.plein;
-  if(P.k==="fin")h='<div style="font-size:72px">🛋️</div><h1>Le temps est écoulé !</h1><p class="cons">Rendez-vous dans le salon pour la révélation.</p><button class="lien" style="color:#ffffffaa" data-a="orga">Organisateur</button>';
+  if(P.k==="fin")h='<div style="font-size:72px">🛋️</div><h1>Le temps est écoulé !</h1><p class="cons">Rendez-vous dans le salon pour la révélation.</p>';
   if(P.k==="lire"){const mots=G.liste.filter(m=>m.trim());if(P.i==null)h='<h1>La liste maudite</h1><p class="cons">Donnez le téléphone au lecteur. Il lit chaque mot à voix haute, puis touche « Mot suivant ». S\'il rit, touchez « Il a craqué ».</p><button class="btn or" data-a="lire-go">Commencer la lecture</button><button class="lien" style="color:#ffffffaa" data-a="plein-x">Retour</button>';
     else if(P.i>=mots.length||P.craque!=null)h='<div style="font-size:64px">'+(P.craque!=null?"😂":"😐")+'</div><h1>'+(P.craque!=null?"Il a craqué au mot "+(P.craque+1)+" !":"Il a tout lu sans rire !")+'</h1><button class="btn or" data-a="plein-x">Terminer</button>';
     else h='<p class="num" style="opacity:.7">Mot '+(P.i+1)+' / '+mots.length+'</p><p class="lecture">'+esc(mots[P.i])+'</p><button class="btn or" data-a="mot">Mot suivant</button><button class="btn clair" data-a="craque">😂 Il a craqué</button>';}
