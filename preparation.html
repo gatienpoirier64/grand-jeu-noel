@@ -52,6 +52,7 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--ligne);border-ra
 .jr{flex:none;display:flex;align-items:center;gap:4px}.jr button{width:30px;height:30px;border-radius:50%;border:2px solid var(--ligne);background:#fff;font-weight:800;cursor:pointer}.jr b{min-width:1.4em;text-align:center}
 .sup{flex:none;border:0;background:none;font-size:16px;color:var(--gris);cursor:pointer;padding:6px}
 .livre-l{display:grid;grid-template-columns:1fr 1.4fr;gap:6px}
+.tri-l{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;padding-top:6px;border-top:1px dashed #0002}.tri{display:grid;grid-template-columns:22px 1fr 1fr 1fr;gap:4px;align-items:center}.tri b{font-size:17px;text-align:center}.tri input{width:100%;min-width:0;padding:8px 2px;text-align:center;font-size:15px;box-sizing:border-box}
 .fic{display:grid;gap:2px;cursor:pointer;border:2px dashed #CBBBA0;border-radius:14px;padding:12px;text-align:center;background:#fff}
 .fic span{font-weight:800}.fic small{color:var(--gris);font-size:12px}
 .fic.ok{border-style:solid;border-color:#9ED7B8;background:#F2FBF6}.fic.ok span{color:var(--sapin)}
@@ -99,7 +100,7 @@ const CONFIG={
   enigmes:[
     {id:"fragments",acc:"Un rendez-vous vous attend au village.",titre:"Fragments",ic:"🧩",rdv:"Sous le banc, à côté de la fontaine du village.",apres:"Éparpillez les morceaux avant de partir, pour ne pas donner la solution à l'équipe suivante.",code:"3146"},
     {id:"superpose",acc:"Un rendez-vous vous attend sur la terrasse.",titre:"Superposé",ic:"🎞️",rdv:"Sur la table de la terrasse, sous le pot de fleurs.",code:"8051"},
-    {id:"biblio",acc:"Des livres et quelques nombres.",titre:"Bibliothèque",ic:"📚",code:"5892",livres:[["Titre du livre 1",[[66,12,7,2],[57,23,1,1],[43,8,9,2],[110,21,1,4]]],["Titre du livre 2",[[132,15,7,4],[154,7,7,1],[132,8,1,6],[76,17,7,4]]],["Titre du livre 3",[[238,30,7,6],[37,22,5,1],[216,3,7,5],[220,13,2,6]]],["Titre du livre 4",[[22,11,4,6],[30,16,11,5],[238,7,10,7],[91,14,3,2]]]]},
+    {id:"biblio",acc:"Des livres et quelques nombres.",titre:"Bibliothèque",ic:"📚",code:"5897",livres:[["Titre du livre 1",[[66,12,7,2],[57,23,1,1],[43,8,9,2],[110,21,1,4]]],["Titre du livre 2",[[132,15,7,4],[154,7,7,1],[132,8,1,6],[76,17,7,4]]],["Titre du livre 3",[[238,30,7,6],[37,22,5,1],[216,3,7,5],[220,13,2,6]]],["Titre du livre 4",[[22,11,4,6],[30,16,11,5],[238,7,10,7],[91,14,3,2]]]]},
     {id:"fils",acc:"Une épreuve à faire seul, au grenier.",titre:"Sur mesure",ic:"🧵",rdv:"Au grenier, dans la malle à côté de la fenêtre.",seul:true,code:"6375",fils:[["#EF6C00","orange"],["#1565C0","bleu"],["#FBC02D","jaune"],["#2E7D32","vert"]]},
     {id:"morse",acc:"Ouvrez grand les yeux et les oreilles.",titre:"Message codé",ic:"📡",code:"4729",morse:[["v","QUATRE"],["a","SEPT"],["v","DEUX"],["a","NEUF"]]}
   ],
@@ -168,6 +169,14 @@ function render(){const a=$("#app");const m=manques(),nm=Object.values(m).reduce
   a.innerHTML='<header class="barre"><div><small>Le grand jeu de Noël</small><b>Préparation</b></div><div class="chrono"><small>À compléter</small><span>'+(nm||"✓")+'</span></div></header><main id="main">'+preparer(m)+'</main>';}
 
 /* ---------- Préparer ---------- */
+const MOTS_CH=["ZERO","UN","DEUX","TROIS","QUATRE","CINQ","SIX","SEPT","HUIT","NEUF"];
+function livresEq(i,x){const W=String(x.code||"").split("").map(d=>MOTS_CH[+d]||"");if(!Array.isArray(x.parEq))x.parEq=[];const n=D.nbEq||4;
+  let h='<p class="mini">Un livre par équipe. Pour chaque lettre : la page, la ligne et le mot (les joueurs prennent la première lettre du mot). Les téléphones mélangent les lettres de chaque chiffre.</p>';
+  for(let t=0;t<n;t++){const b=x.parEq[t]||(x.parEq[t]={titre:"",rep:[]});if(!b.titre&&x.livres&&x.livres[t]&&x.livres[t].titre&&!/^Titre du livre/.test(x.livres[t].titre))b.titre=x.livres[t].titre;if(!Array.isArray(b.rep))b.rep=[];let li=0;
+    h+='<div class="sous"><h4>Équipe '+(t+1)+'</h4>'+champ("enigmes."+i+".parEq."+t+".titre",b.titre,{lab:"Titre du livre",ph:"Titre du livre"})+W.map(w=>'<div class="tri-l">'+w.split("").map(c=>{const k=li++;const r=b.rep[k]||(b.rep[k]=["","",""]);return '<div class="tri"><b>'+c+'</b>'+[0,1,2].map(z=>'<input data-p="enigmes.'+i+'.parEq.'+t+'.rep.'+k+'.'+z+'" data-tri="1" value="'+esc(r[z]||"")+'" inputmode="numeric" maxlength="3" enterkeyhint="next" aria-label="'+c+', '+["page","ligne","mot"][z]+'" placeholder="'+["page","ligne","mot"][z]+'">').join("")+'</div>';}).join("")+'</div>').join("")+'</div>';}
+  return h;}
+document.addEventListener("input",ev=>{const t=ev.target;if(!t.dataset||!t.dataset.tri)return;if(String(t.value).length>=3){const L=[...document.querySelectorAll("[data-tri]")],j=L.indexOf(t);if(L[j+1])L[j+1].focus();}});
+document.addEventListener("keydown",ev=>{const t=ev.target;if(ev.key!=="Enter"||!t.dataset||!t.dataset.tri)return;ev.preventDefault();const L=[...document.querySelectorAll("[data-tri]")],j=L.indexOf(t);if(L[j+1])L[j+1].focus();});
 const champ=(path,v,o={})=>'<input data-p="'+path+'" value="'+esc(v)+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.code?' inputmode="numeric" maxlength="4" class="code'+(code4(v)?'':' ko')+'"':'')+(o.num?' inputmode="numeric" class="num"':'')+' aria-label="'+esc(o.lab||o.ph||"")+'">';
 const fichier=(path,v,type,lab)=>path==="rire"?'<label class="mini"><textarea data-p="rire" rows="2" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1.5px solid #ccc;margin-top:6px" placeholder="https://youtu.be/…" aria-label="Les vidéos à regarder sans rire">'+esc(v)+'</textarea></label>':type==="video"?'<label class="mini">'+(path.startsWith("doublage")?'':esc(lab))+champ(path,v,{ph:"https://youtu.be/…",lab:lab})+'</label>':'<label class="fic'+(v?' ok':'')+'"><input type="file" accept="'+type+'/*" data-f="'+path+'" hidden><span>'+(v?'✓ '+esc(v):(type==="image"?'📷 Choisir une photo':type==="audio"?'🎵 Choisir l\'extrait':'🎬 Choisir une vidéo'))+'</span><small>'+esc(lab)+'</small></label>';
 function bloc(id,ic,titre,sous,n,corps){const o=S.ouvert===id;return '<section class="bloc'+(o?' ouvert':'')+'"><button class="bloc-h" data-a="ouvrir" data-k="'+id+'" aria-expanded="'+o+'"><span class="ic">'+ic+'</span><span class="bt"><b>'+titre+'</b><small>'+sous+'</small></span><span class="etat '+(n?'ko':'ok')+'">'+(n?n+' à compléter':'✓ Prêt')+'</span></button>'+(o?'<div class="bloc-c">'+corps+'</div>':'')+'</section>';}
@@ -181,7 +190,7 @@ function preparer(m){
     D.enigmes.map((x,i)=>'<div class="sous"><h4>Énigme '+(i+1)+'</h4><div class="g2">'+champ("enigmes."+i+".titre",x.titre,{lab:"Titre"})+champ("enigmes."+i+".code",x.code,{code:1,ph:"Code",lab:"Code"})+'</div>'+
       (x.morse?'<p class="mini">Les 4 mots du message, joués en vidéo ou en son :</p><div class="g4">'+x.morse.map((w,j)=>champ("enigmes."+i+".morse."+j,w,{lab:"Mot "+(j+1)})).join("")+'</div>':'')+
       (x.fils?'<p class="mini">L\'ordre des couleurs des fils :</p><div class="g4">'+x.fils.map((c,j)=>'<input type="color" data-p="enigmes.'+i+'.fils.'+j+'" value="'+c+'" aria-label="Couleur '+(j+1)+'">').join("")+'</div>':'')+
-      (x.livres?'<p class="mini">Les livres et leurs repères (page-ligne-mot-lettre) :</p>'+x.livres.map((l,j)=>'<div class="livre-l">'+champ("enigmes."+i+".livres."+j+".titre",l.titre,{lab:"Titre du livre"})+champ("enigmes."+i+".livres."+j+".reperes",l.reperes,{lab:"Repères"})+'</div>').join(""):'')+'</div>').join(""))+
+      (x.livres?livresEq(i,x):'')+'</div>').join(""))+
   bloc("recherches","🔎","Les 5 recherches","Codes, photos et indices",m.recherches,
     '<div class="sous"><h4>La carte</h4><p class="mini">La carte est donnée sur papier. Les 5 codes à trouver :</p><div class="g5">'+D.carte.map((c,j)=>champ("carte."+j,c,{code:1,lab:"Code "+(j+1)})).join("")+'</div></div>'+
     '<div class="sous"><h4>Net et précis</h4>'+fichier("flou.photo",D.flou.photo,"image","La photo qui se défloute")+'<div class="g2"><label class="mini">Défloutée en (min) '+champ("flou.minutes",D.flou.minutes,{num:1,lab:"Minutes"})+'</label><label class="mini">Code '+champ("flou.code",D.flou.code,{code:1,lab:"Code"})+'</label></div></div>'+
@@ -221,7 +230,7 @@ render();
 window.__D=()=>D;
 
 
-function chargerPrep(){FB.lire("prep").then(p=>{try{p.enigmes.forEach(e=>{if(e&&e.fils&&String(e.code)==="6385")e.code="6375";if(e&&e.fils)e.fils=[].concat(e.fils).map(c=>String(c).toUpperCase()==="#D32F2F"?"#EF6C00":c);});}catch(e){}if(p&&p.sondage&&p.sondage[7]&&p.sondage[7].q==="Notez mon style sur 10"){p.sondage[7].q="Quelle note moyenne sur 10 les participants donnent-ils à mon style ?";p.sondage[7].rep="";}if(p){const n=neuf();D=Object.assign(n,p);try{localStorage.setItem(CLE,JSON.stringify(D));}catch(e){}render&&render();}else sauver();});}
+function chargerPrep(){FB.lire("prep").then(p=>{try{p.enigmes.forEach(e=>{if(e&&e.fils&&String(e.code)==="6385")e.code="6375";if(e&&e.livres&&String(e.code)==="5892")e.code="5897";if(e&&e.fils)e.fils=[].concat(e.fils).map(c=>String(c).toUpperCase()==="#D32F2F"?"#EF6C00":c);});}catch(e){}if(p&&p.sondage&&p.sondage[7]&&p.sondage[7].q==="Notez mon style sur 10"){p.sondage[7].q="Quelle note moyenne sur 10 les participants donnent-ils à mon style ?";p.sondage[7].rep="";}if(p){const n=neuf();D=Object.assign(n,p);try{localStorage.setItem(CLE,JSON.stringify(D));}catch(e){}render&&render();}else sauver();});}
 if(window.FB)chargerPrep();else addEventListener("fb-pret",chargerPrep);
 </script>
 </body>
