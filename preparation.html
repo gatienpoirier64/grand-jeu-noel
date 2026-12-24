@@ -116,7 +116,7 @@ const CONFIG={
   /* Doublage : 3 vidéos par équipe, passées sans le son */
   doublage:{"Les Renards":["La scène du restaurant","Le pique-nique","La réunion de famille"],"Les Lynx":["La dispute dans la voiture","Le premier rendez-vous","Le match de foot"],"Les Comètes":["La demande en mariage","Le cours de cuisine","La tempête en mer"],"Les Corsaires":["Le duel au soleil","La séance chez le dentiste","Le concert"]},
   /* Quiz marrant : les réponses ne sont données qu'à la révélation */
-  sondage:[{q:"Combien est-ce que je pèse ? (en kg)",t:"dec",rep:78.4,tol:0.5},{q:"Quel est l'âge total de tous les participants ?",t:"n",rep:412,tol:1},{q:"Quelle équipe a payé le plus d'amendes au total ?",t:"eq",rep:["Les Lynx"]},{q:"Quelle est l'équipe qui a déjà perdu le plus de points sur son permis ?",t:"eq",rep:["Les Comètes"]},{q:"Combien de participants sont abonnés à une salle de sport en ce moment ?",t:"n",rep:5},{q:"Quelle équipe a le plus fait caca cette semaine ?",t:"eq",rep:["Les Corsaires"]},{q:"Combien d'entre vous pensent me fumer à la bagarre ?",t:"n",rep:7},{q:"Quelle note moyenne sur 10 les participants donnent-ils à mon style ?",t:"dec",rep:7,tol:0.5},{q:"Combien de participants m'ont déjà vu tout nu ?",t:"n",rep:4},{q:"Parmi eux, combien ont trouvé ça impressionnant ?",t:"n",rep:4}]
+  sondage:[{q:"Combien est-ce que je pèse ? (en kg)",t:"dec",rep:70,tol:0.5},{q:"Quel est l'âge total de tous les participants ?",t:"n",rep:412,tol:1},{q:"Quelle équipe a payé le plus d'amendes au total ?",t:"eq",rep:["Les Lynx"]},{q:"Quelle est l'équipe qui a déjà perdu le plus de points sur son permis ?",t:"eq",rep:["Les Comètes"]},{q:"Combien de participants sont abonnés à une salle de sport en ce moment ?",t:"n",rep:5},{q:"Quelle équipe a le plus fait caca cette semaine ?",t:"eq",rep:["Les Corsaires"]},{q:"Combien d'entre vous pensent me fumer à la bagarre ?",t:"n",rep:7},{q:"Quelle note moyenne sur 10 les participants donnent-ils à mon style ?",t:"dec",rep:11,tol:0.5},{q:"Combien de participants m'ont déjà vu tout nu ?",t:"n",rep:4},{q:"Parmi eux, combien ont trouvé ça impressionnant ?",t:"n",rep:4}]
 };
 
 
@@ -157,7 +157,7 @@ function manques(){const m={partie:0,enigmes:0,recherches:0,quiz:0,sondage:0,dou
   D.indices.liste.forEach(t=>{if(!t.trim())m.recherches++;});if(!code4(D.indices.code))m.recherches++;
   if(!D.flash.photo)m.recherches++;if(!code4(D.flash.code))m.recherches++;
   if(!D.piece.lieu.trim())m.recherches++;D.piece.codes.forEach(c=>{if(!code4(c))m.recherches++;});
-  D.sondage.forEach(s=>{if(!s.q.trim()||(s.t==='n'&&!String(s.rep).trim()))m.sondage++;});
+  D.sondage.forEach((s,i)=>{if(!s.q.trim()||((i===0||i===7)&&!String(s.rep).trim()))m.sondage++;});
   D.doublage.forEach(v=>{if(!v.fichier)m.doublage++;});
   if(!D.rire)m.rire++;
   D.degu.forEach(p=>p.forEach(t=>{if(!t.trim())m.degu++;}));
@@ -200,8 +200,8 @@ function preparer(m){
   bloc("quiz","⚡","Les quiz","6 vagues de 5 questions",m.quiz,
     '<p class="mini">Les vagues tombent dans cet ordre, à des moments tirés au hasard au lancement de la partie.</p><ol class="vagues">'+["🤪 Quiz Équipes, questions 1 à 5","🧮 Calcul mental","🏛️ Capitales","🤪 Quiz Équipes, questions 6 à 10","🏛️ Capitales","🧮 Calcul mental"].map(t=>'<li>'+t+'</li>').join("")+'</ol><p class="mini">Calcul mental et capitales : rien à préparer, les questions sont tirées au hasard.</p>'+
     '')+
-  bloc("sondage","🤪","Le quiz Équipes","10 questions, en 2 vagues de 5",m.sondage,
-    '<p class="mini">Les réponses ne sont dévoilées qu\'à la révélation. L\'équipe la plus proche gagne la question.</p>'+D.sondage.map((s,i)=>'<div class="sous"><h4>Question '+(i+1)+'</h4>'+champ("sondage."+i+".q",s.q,{lab:"Question"})+'<div class="g2"><span class="seg"><button data-a="qt" data-k="'+i+'" data-v="n" aria-pressed="'+(s.t==="n")+'">Nombre</button><button data-a="qt" data-k="'+i+'" data-v="eq" aria-pressed="'+(s.t==="eq")+'">Équipe</button></span>'+(s.t==="n"?champ("sondage."+i+".rep",s.rep,{ph:"Réponse",lab:"Réponse"}):'<p class="mini">Réponse calculée une fois les équipes formées, avec le questionnaire du hall.</p>')+'</div></div>').join(""))+
+  bloc("sondage","🤪","Le quiz Équipes","10 questions : 5 puis 4 pendant le jeu",m.sondage,
+    '<p class="mini">Les réponses ne sont dévoilées qu\'à la révélation. L\'équipe la plus proche gagne la question. Seules les réponses au poids et à la note du style sont à donner : les autres sont calculées avec le questionnaire du hall. La question du style n\'est pas posée pendant le jeu : la réponse de chaque équipe est la moyenne des notes de ses joueurs dans le hall.</p>'+D.sondage.map((s,i)=>'<div class="sous"><h4>Question '+(i+1)+'</h4>'+champ("sondage."+i+".q",s.q,{lab:"Question"})+((i===0||i===7)?champ("sondage."+i+".rep",s.rep,{ph:"Réponse",lab:"Réponse"}):'<p class="mini">Réponse calculée avec le questionnaire du hall.</p>')+'</div>').join(""))+
   bloc("doublage","🎙️","Le doublage","3 vidéos, jouées sans le son",m.doublage,
     '<p class="mini">Toutes les équipes doublent les mêmes vidéos. Le plus drôle l\'emporte, au vote.</p>'+D.doublage.map((v,j)=>'<div class="sous">'+champ("doublage."+j+".titre",v.titre,{lab:"Titre de la vidéo"})+fichier("doublage."+j+".fichier",v.fichier,"video","Vidéo "+(j+1))+'</div>').join(""))+
   bloc("rire","😐","Essayez de ne pas rire","La vidéo passée sur la télé",m.rire,fichier("rire",D.rire,"video","La vidéo à regarder sans rire"))+
