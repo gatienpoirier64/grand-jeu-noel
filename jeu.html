@@ -462,7 +462,7 @@ function melLiv(a){a=[].concat(a||[]);const n=a.length;if(n<2)return a;if(n===4)
 const MOTS_CH=["ZERO","UN","DEUX","TROIS","QUATRE","CINQ","SIX","SEPT","HUIT","NEUF"];
 function livresAff(x){const b=x.parEq&&typeof MON_EQ!=="undefined"&&MON_EQ!=null?x.parEq[MON_EQ]:null;if(!b||!b.rep)return x.livres||[];
   const R=[].concat(b.rep).map(r=>[].concat(r||[]).map(v=>String(v==null?"":v).trim()));if(!R.some(r=>r.some(Boolean)))return x.livres||[];
-  const W=String(x.code||"").split("").map(d=>MOTS_CH[+d]||"");let k=0;return W.map((w,j)=>{const g=R.slice(k,k+w.length).map(r=>[r[0]||"?",r[1]||"?",r[2]||"?"]);k+=w.length;return [j===0?(b.titre||"Votre livre")+" · page, ligne, mot : 1re lettre du mot":"",g];});}
+  const W=String(x.code||"").split("").map(d=>MOTS_CH[+d]||"");let k=0;return W.map((w,j)=>{const g=R.slice(k,k+w.length).map(r=>[r[0]||"?",r[1]||"?",r[2]||"?",r[3]||"?"]);k+=w.length;return [j===0?(b.titre||"Votre livre")+" · page, ligne, mot, lettre":"",g];});}
 function listeFin(){const n=G.liste.filter(m=>m.trim()).length,nomE=e=>(CONFIG.equipes[e]||["Équipe "+(+e+1)])[0];
   if(G.lecteur)return '<p class="cons" style="margin:0">✓ Liste validée.'+(G.lecteur.id?' <b>'+esc(G.lecteur.nom)+'</b> ('+esc(nomE(G.lecteur.eq))+') la lira à la révélation.':'')+'</p><button class="btn clair" data-a="lec-chg">Changer de lecteur</button>';
   if(S.choixLec){if(!S.choixLec.length)return '<p class="cons" style="margin:0">Aucun joueur d\'une autre équipe n\'est disponible.</p><button class="btn or" data-a="lec-seul">Valider sans choisir</button><button class="btn clair" data-a="lec-annul">Annuler</button>';
