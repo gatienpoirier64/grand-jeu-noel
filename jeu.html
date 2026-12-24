@@ -244,7 +244,7 @@ let G;
 function neuf(){return {eq:0,t0:null,ajout:0,fin:false,ep:{},ouv:{},quiz:{},liste:Array(20).fill(""),notes:"",lecture:null,force:[]};}
 G=neuf();G.eq=null;
 /* --- En ligne : l'état de l'équipe est partagé par tous ses téléphones --- */
-const MOI=localStorage.getItem("noel-id");let MON_EQ=null,DERNIER="{}",OFF=0;
+const MOI=localStorage.getItem("noel-id")||(()=>{const m="j"+Math.random().toString(36).slice(2,10);localStorage.setItem("noel-id",m);return m;})();let MON_EQ=null,DERNIER="{}",OFF=0;
 function diff(){const avant=JSON.parse(DERNIER),u={},cles=new Set([...Object.keys(G),...Object.keys(avant)]);
   cles.forEach(k=>{if(k==="eq")return;const n=G[k],o=avant[k];if(JSON.stringify(n)===JSON.stringify(o))return;
     if(n&&o&&typeof n==="object"&&typeof o==="object"&&!Array.isArray(n)&&!Array.isArray(o)){new Set([...Object.keys(n),...Object.keys(o)]).forEach(s=>{if(JSON.stringify(n[s])!==JSON.stringify(o[s]))u[k+"/"+s]=n[s]===undefined?null:n[s];});}
@@ -276,9 +276,14 @@ function appliquerMedia(M,P){if(!M)M={};try{const RC=id=>CONFIG.recherches.find(
   if(P&&P.blind)P.blind.forEach((b,j)=>{if(AIRS[j]&&b&&b.titre)AIRS[j][0]=b.titre;});
   Object.keys(M).forEach(k=>{const m=k.match(/^blind_(\d+)_fichier$/);if(m)AUDIO[+m[1]]=M[k];});
   if(G.t0)render();}catch(e){console.error(e);}}
+function choisirEquipe(j){Promise.all([FB.lire("jeu"),FB.lire("equipes")]).then(([jeu,eqs])=>{jeu=jeu||{};eqs=eqs||{};const ks=Object.keys(jeu).filter(k=>jeu[k]).map(Number).sort((a,b)=>a-b);
+  const nom=(j&&j.nom)||localStorage.getItem("noel-prenom")||"";
+  if(!ks.length){document.getElementById("app").innerHTML='<div class="accueil"><h1>Le grand jeu de Noël</h1><p class="intro">La partie n\'a pas encore commencé.</p></div>';return;}
+  document.getElementById("app").innerHTML='<div class="accueil"><h1>Le grand jeu de Noël</h1><p class="intro">Choisis ton équipe pour rejoindre la partie.</p>'+(nom?'':'<input id="rj-nom" placeholder="Ton prénom" maxlength="20" style="font:700 18px inherit;padding:12px;border-radius:12px;border:1.5px solid #ccc;width:100%;max-width:320px;margin-bottom:10px">')+'<div style="display:grid;gap:10px;width:100%;max-width:320px">'+ks.map(k=>'<button class="btn" style="padding:14px;border-radius:14px;border:0;font:800 17px inherit;background:#FFC531;color:#1F2A44" data-rj="'+k+'">'+String((eqs[k]||{}).nom||("Équipe "+(k+1))).replace(/[<>&"]/g,"")+'</button>').join("")+'</div></div>';
+  document.querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>{const n=nom||((document.getElementById("rj-nom")||{}).value||"").trim();if(!n){document.getElementById("rj-nom").focus();return;}localStorage.setItem("noel-prenom",n);FB.maj("joueurs/"+MOI,{nom:n,eq:+b.dataset.rj,quiz:true,ts:FB.heure()});});});}
 function brancher(){FB.ecart(o=>OFF=o);FB.lire("prep").then(P=>{appliquerPrep(P);return FB.lire("media").then(M=>appliquerMedia(M,P));});CONFIG.equipes=Array.from({length:8},(e,k)=>["Équipe "+(k+1),"🎄"]);FB.lire("jeu").then(v=>{const ks=Object.keys(v||{}).filter(k=>(v||{})[k]).map(Number);if(ks.length)CONFIG.equipes.length=Math.max(...ks)+1;});
   FB.ecouter("equipes",v=>{v=v||{};Object.entries(v).forEach(([k,e])=>{if(!e)return;CONFIG.equipes[k]=[e.nom||("Équipe "+(+k+1)),e.photo?'<img src="'+e.photo+'" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle">':"🎄"];});if(G.t0)render();});
-  FB.ecouter("joueurs/"+MOI,j=>{if(!j||j.eq==null){document.getElementById("app").innerHTML='<div class="accueil"><h1>Le grand jeu de Noël</h1><p class="intro">Tu n\'es dans aucune équipe. Demande à l\'organisateur.</p></div>';return;}
+  FB.ecouter("joueurs/"+MOI,j=>{if(!j||j.eq==null){choisirEquipe(j);return;}
     if(MON_EQ===j.eq)return;MON_EQ=j.eq;
     FB.ecouter("jeu/"+MON_EQ,recevoir);});}
 const S={fiche:null,quiz:null,plein:null,pos:0};
