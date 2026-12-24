@@ -169,7 +169,7 @@ function render(){const a=$("#app");const m=manques(),nm=Object.values(m).reduce
 
 /* ---------- Préparer ---------- */
 const champ=(path,v,o={})=>'<input data-p="'+path+'" value="'+esc(v)+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.code?' inputmode="numeric" maxlength="4" class="code'+(code4(v)?'':' ko')+'"':'')+(o.num?' inputmode="numeric" class="num"':'')+' aria-label="'+esc(o.lab||o.ph||"")+'">';
-const fichier=(path,v,type,lab)=>'<label class="fic'+(v?' ok':'')+'"><input type="file" accept="'+type+'/*" data-f="'+path+'" hidden><span>'+(v?'✓ '+esc(v):(type==="image"?'📷 Choisir une photo':type==="audio"?'🎵 Choisir l\'extrait':'🎬 Choisir une vidéo'))+'</span><small>'+esc(lab)+'</small></label>';
+const fichier=(path,v,type,lab)=>type==="video"?'<label class="mini">'+esc(lab)+' : lien YouTube ou lien direct vers un fichier .mp4'+champ(path,v,{ph:"https://youtu.be/…",lab:lab})+'</label>':'<label class="fic'+(v?' ok':'')+'"><input type="file" accept="'+type+'/*" data-f="'+path+'" hidden><span>'+(v?'✓ '+esc(v):(type==="image"?'📷 Choisir une photo':type==="audio"?'🎵 Choisir l\'extrait':'🎬 Choisir une vidéo'))+'</span><small>'+esc(lab)+'</small></label>';
 function bloc(id,ic,titre,sous,n,corps){const o=S.ouvert===id;return '<section class="bloc'+(o?' ouvert':'')+'"><button class="bloc-h" data-a="ouvrir" data-k="'+id+'" aria-expanded="'+o+'"><span class="ic">'+ic+'</span><span class="bt"><b>'+titre+'</b><small>'+sous+'</small></span><span class="etat '+(n?'ko':'ok')+'">'+(n?n+' à compléter':'✓ Prêt')+'</span></button>'+(o?'<div class="bloc-c">'+corps+'</div>':'')+'</section>';}
 function preparer(m){
   return '<p class="intro">Tout ce qu\'il faut avant le jeu. Les téléphones des joueurs se mettent à jour tout seuls.</p>'+
@@ -191,7 +191,7 @@ function preparer(m){
   bloc("quiz","⚡","Les quiz","8 vagues de 5 questions",m.quiz,
     '<p class="mini">Les vagues tombent dans cet ordre, à des moments tirés au hasard au lancement de la partie.</p><ol class="vagues">'+["🤪 Quiz Équipes, questions 1 à 5","🧮 Calcul mental","🏛️ Capitales","🎵 Blind test, morceaux 1 à 5","🤪 Quiz Équipes, questions 6 à 10","🏛️ Capitales","🧮 Calcul mental","🎵 Blind test, morceaux 6 à 10"].map(t=>'<li>'+t+'</li>').join("")+'</ol><p class="mini">Calcul mental et capitales : rien à préparer, les questions sont tirées au hasard.</p>'+
     '<div class="sous"><h4>Blind test : 10 morceaux</h4><p class="mini">Un extrait par morceau. Les joueurs choisissent le titre parmi 4.</p>'+D.blind.map((x,j)=>'<div class="livre-l">'+champ("blind."+j+".titre",x.titre,{lab:"Titre "+(j+1)})+fichier("blind."+j+".fichier",x.fichier,"audio","Extrait "+(j+1))+'</div>').join("")+'</div>')+
-  bloc("sondage","🤪","Le quiz marrant","10 questions, en 2 vagues de 5",m.sondage,
+  bloc("sondage","🤪","Le quiz Équipes","10 questions, en 2 vagues de 5",m.sondage,
     '<p class="mini">Les réponses ne sont dévoilées qu\'à la révélation. L\'équipe la plus proche gagne la question.</p>'+D.sondage.map((s,i)=>'<div class="sous"><h4>Question '+(i+1)+'</h4>'+champ("sondage."+i+".q",s.q,{lab:"Question"})+'<div class="g2"><span class="seg"><button data-a="qt" data-k="'+i+'" data-v="n" aria-pressed="'+(s.t==="n")+'">Nombre</button><button data-a="qt" data-k="'+i+'" data-v="eq" aria-pressed="'+(s.t==="eq")+'">Équipe</button></span>'+(s.t==="n"?champ("sondage."+i+".rep",s.rep,{ph:"Réponse",lab:"Réponse"}):'<p class="mini">Réponse calculée une fois les équipes formées, avec le questionnaire du hall.</p>')+'</div></div>').join(""))+
   bloc("doublage","🎙️","Le doublage","3 vidéos, jouées sans le son",m.doublage,
     '<p class="mini">Toutes les équipes doublent les mêmes vidéos. Le plus drôle l\'emporte, au vote.</p>'+D.doublage.map((v,j)=>'<div class="sous">'+champ("doublage."+j+".titre",v.titre,{lab:"Titre de la vidéo"})+fichier("doublage."+j+".fichier",v.fichier,"video","Vidéo "+(j+1))+'</div>').join(""))+
@@ -204,7 +204,9 @@ function preparer(m){
 function poser(path,v){const ks=path.split(".");let o=D;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];const last=ks[ks.length-1];o[last]=typeof o[last]==="number"?(+v||0):v;sauver();}
 document.addEventListener("input",ev=>{const p=ev.target.dataset.p;if(p==null)return;poser(p,ev.target.value);
   if(ev.target.classList.contains("code"))ev.target.classList.toggle("ko",!code4(ev.target.value));majBadges();});
-document.addEventListener("change",ev=>{const f=ev.target.dataset.f;if(f!=null){const x=ev.target.files[0];if(x){poser(f,x.name);render();}}
+document.addEventListener("change",ev=>{const f=ev.target.dataset.f;if(f!=null){const x=ev.target.files[0];if(x){const cle="media/"+f.replace(/\./g,"_");
+   if(x.type.startsWith("image/")){const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,900/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);FB.ecrire(cle,c.toDataURL("image/jpeg",.78)).then(()=>{poser(f,x.name);render();});URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(x);}
+   else{if(x.size>3e6){alert("Fichier trop lourd (3 Mo maximum). Coupe l'extrait à 20 secondes environ.");return;}const r=new FileReader();r.onload=()=>FB.ecrire(cle,r.result).then(()=>{poser(f,x.name);render();});r.readAsDataURL(x);}}}
   if(ev.target.tagName==="SELECT"&&ev.target.dataset.p)render();});
 function majBadges(){const m=manques();document.querySelectorAll(".bloc").forEach(b=>{const id=b.querySelector(".bloc-h").dataset.k,n=m[id]||0,e=b.querySelector(".etat");e.className="etat "+(n?"ko":"ok");e.textContent=n?n+" à compléter":"✓ Prêt";});
   const nm=Object.values(m).reduce((x,y)=>x+y,0),t=document.querySelector('[data-k=preparer] .ti');if(t)t.innerHTML='🧰'+(nm?'<i class="pastille">'+nm+'</i>':'');}

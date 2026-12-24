@@ -270,7 +270,13 @@ function appliquerPrep(P){if(!P)return;try{const C=CONFIG;if(P.duree)C.duree=+P.
   if(P.piece){if(P.piece.codes)RC("piece").codes=P.piece.codes.map(String);}
   if(P.sondage)P.sondage.forEach((x,i)=>{const t=C.sondage[i];if(!t||!x)return;if(x.q)t.q=x.q;});
  }catch(e){console.error(e);}}
-function brancher(){FB.ecart(o=>OFF=o);FB.lire("prep").then(appliquerPrep);CONFIG.equipes=CONFIG.equipes.map((e,k)=>["Équipe "+(k+1),"🎄"]);
+const AUDIO={};
+function appliquerMedia(M,P){if(!M)M={};try{const RC=id=>CONFIG.recherches.find(r=>r.id===id);
+  if(M.flou_photo)RC("flou").photo=M.flou_photo;if(M.flash_photo)RC("flash").photo=M.flash_photo;
+  if(P&&P.blind)P.blind.forEach((b,j)=>{if(AIRS[j]&&b&&b.titre)AIRS[j][0]=b.titre;});
+  Object.keys(M).forEach(k=>{const m=k.match(/^blind_(\d+)_fichier$/);if(m)AUDIO[+m[1]]=M[k];});
+  if(G.t0)render();}catch(e){console.error(e);}}
+function brancher(){FB.ecart(o=>OFF=o);FB.lire("prep").then(P=>{appliquerPrep(P);return FB.lire("media").then(M=>appliquerMedia(M,P));});CONFIG.equipes=Array.from({length:8},(e,k)=>["Équipe "+(k+1),"🎄"]);FB.lire("jeu").then(v=>{const ks=Object.keys(v||{}).filter(k=>(v||{})[k]).map(Number);if(ks.length)CONFIG.equipes.length=Math.max(...ks)+1;});
   FB.ecouter("equipes",v=>{v=v||{};Object.entries(v).forEach(([k,e])=>{if(!e)return;CONFIG.equipes[k]=[e.nom||("Équipe "+(+k+1)),e.photo?'<img src="'+e.photo+'" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle">':"🎄"];});if(G.t0)render();});
   FB.ecouter("joueurs/"+MOI,j=>{if(!j||j.eq==null){document.getElementById("app").innerHTML='<div class="accueil"><h1>Le grand jeu de Noël</h1><p class="intro">Tu n\'es dans aucune équipe. Demande à l\'organisateur.</p></div>';return;}
     if(MON_EQ===j.eq)return;MON_EQ=j.eq;
@@ -526,7 +532,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
   case "quiz":if(G.fin)break;ouvrirQuiz(k);majAlerte();break;
   case "qz-go":G.quiz[S.quiz].pret=true;G.quiz[S.quiz].debut=now();sauver();rendreQuiz();break;
   case "qz-x":S.quiz=null;DER++;if(AUD)AUD.pause();rendreQuiz();render();break;
-  case "air":{const q=G.quiz[S.quiz];jouer(airWav(AIRS[q.qs[q.i].k][1]));break;}
+  case "air":{const q=G.quiz[S.quiz];jouer(AUDIO[q.qs[q.i].k]||airWav(AIRS[q.qs[q.i].k][1]));break;}
   case "rep":repondre(b.dataset.v);break;
   case "orga":S.plein={k:"pin"};rendrePlein();setTimeout(()=>$("#pin")&&$("#pin").focus(),50);break;
   case "plein-x":S.plein=G.fin?{k:"fin"}:null;rendrePlein();break;
