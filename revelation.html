@@ -277,7 +277,7 @@ function tel(){const e=ETAPES[S.i][0],E=EQ();let h="",bouton="Étape suivante",o
   if(e==="doubl"){const fini=S.dScene>=3,v=S.dScene+1;
     if(fini)h='<div class="carte"><h4>Les 3 vidéos sont passées</h4><p>Votes reçus au total :</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span><b>'+totVotes(k)+'</b></div>').join("")+'</div>';
     else if(S.dVote)h='<div class="carte"><h4>Vote · vidéo '+v+' sur 3</h4><p>Chaque joueur vote sur son téléphone pour l\'équipe la plus drôle, sauf la sienne. Les votes restent cachés.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span>'+stepper("votes:"+S.dScene+"-"+k,votesV(S.dScene,k))+'</div>').join("")+'<button class="btn" data-a="dsuiv">'+(v<3?'Clore le vote, vidéo suivante':'Clore le dernier vote')+'</button></div>';
-    else h='<div class="carte"><h4>Vidéo '+v+' sur 3 · '+esc(nomEq(S.dCour))+'</h4><p>'+(aVoix(S.dScene,S.dCour)?'🎙 La télé joue la vidéo avec l\'enregistrement de l\'équipe.':'Pas d\'enregistrement : l\'équipe double en direct, la vidéo passe sans le son.')+'</p>'+vidBtns("d"+S.dScene+"-"+S.dCour,20)+'<button class="btn clair" data-a="dsuiv">'+(S.dCour<S.n-1?'Équipe suivante':'🗳️ Ouvrir le vote')+'</button></div>';
+    else h='<div class="carte"><h4>Vidéo '+v+' sur 3 · '+esc(nomEq(S.dCour))+'</h4><p>'+(aVoix(S.dScene,S.dCour)?'🎙 La télé joue la vidéo avec l\'enregistrement de l\'équipe. <button class="btn clair" style="width:auto;padding:6px 10px;margin:6px 0 0" data-a="v-ici">🎧 Écouter ici</button>':'Pas d\'enregistrement : l\'équipe double en direct, la vidéo passe sans le son.')+'</p>'+vidBtns("d"+S.dScene+"-"+S.dCour,20)+'<button class="btn clair" data-a="dsuiv">'+(S.dCour<S.n-1?'Équipe suivante':'🗳️ Ouvrir le vote')+'</button></div>';
     off=!fini;}
   if(e==="degu")h='<div class="carte"><h4>Ingrédients trouvés (sur 15)</h4><p>3 préparations de 5 ingrédients. Les équipes répondent sur leur téléphone, le temps est noté tout seul.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+' <span class="mini">'+ms(val(S.deguT,k,(TEMPS_DEGU[k]||600)))+'</span></span>'+stepper("degu:"+k,val(S.degu,k,(DEGU0[k]||0)))+'</div>').join("")+'</div>';
   if(e==="sond"){const s=SONDAGE[S.sq];h='<div class="carte"><h4>'+(S.sq<SONDAGE.length?'Question '+(S.sq+1)+' / '+SONDAGE.length:'Quiz terminé')+'</h4>'+(s?'<p>'+esc(s.q)+'</p><p class="mini">Réponse calculée à partir du questionnaire du hall : '+esc(s.t==="eq"?nomEq(s.rep%S.n):s.rep)+'. L\'équipe la plus proche compte une bonne réponse de plus au Quiz.</p>':'')+'</div>';
@@ -305,6 +305,7 @@ document.addEventListener("click",ev=>{if(ROLE==="tv")return;const b=ev.target.c
   if(a==="lec-anon"){S.lecteurs[S.lec.k]={eq:lect(S.lec.k).eq,p:-1};S.lec.i=-1;}
   if(a==="lec-x")S.lec=null;
   if(a==="v-play"){const [id,d]=k.split("|");if(V.id!==id||V.pos>=V.dur){V.id=id;V.dur=+d;V.pos=0;}V.t=now();V.joue=true;}
+  if(a==="v-ici"){ecouterIci(S.dScene,S.dCour);return;}
   if(a==="v-skip"){V.skip=(V.skip||0)+1;}
   if(a==="v-pause"){V.pos=vidPos();V.joue=false;}
   if(a==="v-debut"){const [id,d]=k.split("|");V.id=id;V.dur=+d;V.pos=0;V.t=now();V.joue=true;}
@@ -335,6 +336,12 @@ let VOIX={};
 const cleVoix=id=>{const m=String(id||"").match(/^d(\d)-(\d+)$/);return m&&KEYS[+m[2]]!=null?KEYS[+m[2]]+"_"+m[1]:null;};
 const aVoix=(sc,k)=>{const g=(D.jeu||{})[KEYS[k]]||{};return !!(g.dbl&&g.dbl[sc]);};
 setInterval(()=>{const a=document.getElementById("vaud"),v=document.querySelector("#vlay video");if(a&&v&&v.ended&&!a.paused)a.pause();if(a&&v&&!v.paused&&!a.paused&&Math.abs(a.currentTime-v.currentTime)>0.25)a.currentTime=v.currentTime;},500);
+function ecouterIci(sc,k){const cle=KEYS[k]+"_"+sc;Promise.all([FB.lire("voix/"+cle),FB.lire("prep/doublage/"+sc+"/fichier")]).then(([vx,url])=>{if(!vx||!vx.d){alert("Enregistrement introuvable.");return;}
+  const z=document.createElement("div");z.style.cssText="position:fixed;inset:0;z-index:60;background:#0b1120;display:grid;align-content:center;gap:14px;padding:18px";
+  z.innerHTML=(url&&!/youtu/i.test(url)?'<video playsinline muted preload="auto" src="'+String(url).replace(/"/g,"")+'" style="width:100%;border-radius:12px;background:#000"></video>':'')+'<audio preload="auto" src="'+vx.d+'"></audio><button class="btn" data-z="go">▶ Lire</button><button class="btn clair" data-z="x">Fermer</button>';
+  document.body.appendChild(z);const Vd=z.querySelector("video"),A=z.querySelector("audio");
+  const sy=setInterval(()=>{if(Vd&&!Vd.paused&&!A.paused&&Math.abs(A.currentTime-Vd.currentTime)>0.25)A.currentTime=Vd.currentTime;if(Vd&&Vd.ended)A.pause();},500);
+  z.onclick=ev=>{ev.stopPropagation();const t=ev.target.closest("[data-z]");if(!t)return;if(t.dataset.z==="x"){clearInterval(sy);A.pause();if(Vd)Vd.pause();z.remove();return;}A.currentTime=0;if(Vd){Vd.currentTime=0;Vd.play().catch(()=>{});}A.play().catch(()=>{});};});}
 function majVideo(){if(ROLE!=="tv")return;const box=$("tvbox");let L=$("vlay");
   if(V.id!=="rire")RI=0;if(RSKIP===null)RSKIP=V.skip||0;if((V.skip||0)!==RSKIP){RSKIP=V.skip||0;if(V.id==="rire"&&RI<clipsRire().length-1){RI++;VL.joue=null;}}
   if(V.id==="rire"&&VL.t!==V.t&&V.pos===0&&RI!==0){RI=0;}
