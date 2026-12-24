@@ -34,6 +34,12 @@ iframe{border:0;width:100%;height:100%;display:none;position:absolute;inset:0;ba
   <button data-ph="rev">Passer à la révélation</button>
   <button class="rouge" id="raz">↺ Effacer la partie (garde la préparation)</button>
 </div>
+<div class="pop" id="msg">
+  <small>Message à tous les joueurs</small>
+  <textarea id="msg-t" rows="3" maxlength="300" placeholder="Ton message…" aria-label="Message à tous les joueurs" style="width:100%;box-sizing:border-box;font:600 15px 'Plus Jakarta Sans',sans-serif;padding:10px;border-radius:10px;border:1.5px solid var(--ligne);resize:vertical"></textarea>
+  <button id="msg-go" style="text-align:center;background:var(--or,#FFC531)">📣 Envoyer en plein écran</button>
+  <small id="msg-ok" style="font-weight:600"></small>
+</div>
 <main id="main"></main>
 <script src="fb.js"></script>
 <script>
@@ -43,11 +49,13 @@ const ONGLETS=[["prep","Préparation","preparation.html"],["hall","Hall","hall.h
 let PH="hall",ON=sessionStorage.getItem("noel-onglet")||"hall",raz=0;const F={};
 function frame(id){if(!F[id]){const o=ONGLETS.find(x=>x[0]===id),f=document.createElement("iframe");f.src=o[2];f.title=o[1];$("main").appendChild(f);F[id]=f;}return F[id];}
 function rendre(){sessionStorage.setItem("noel-onglet",ON);
-  $("nav").innerHTML=ONGLETS.map(o=>'<button data-o="'+o[0]+'" aria-current="'+(ON===o[0])+'">'+o[1]+(PH===o[0]?'<span class="pt" title="Phase en cours"></span>':'')+'</button>').join("")+'<button class="menu" data-m="1" aria-label="Aide et liens">?</button>';
+  $("nav").innerHTML=ONGLETS.map(o=>'<button data-o="'+o[0]+'" aria-current="'+(ON===o[0])+'">'+o[1]+(PH===o[0]?'<span class="pt" title="Phase en cours"></span>':'')+'</button>').join("")+'<button class="menu" data-msg="1" aria-label="Message à tous les joueurs">📣</button><button class="menu" data-m="1" aria-label="Aide et liens">?</button>';
   Object.values(F).forEach(f=>f.classList.remove("on"));frame(ON).classList.add("on");}
-document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b){if(!ev.target.closest(".pop"))$("pop").classList.remove("on");return;}
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b){if(!ev.target.closest(".pop")){$("pop").classList.remove("on");$("msg").classList.remove("on");}return;}
+  if(b.dataset.msg){$("pop").classList.remove("on");$("msg").classList.toggle("on");if($("msg").classList.contains("on"))$("msg-t").focus();return;}
+  if(b.id==="msg-go"){const t=$("msg-t").value.trim();if(!t)return;FB.ecrire("annonce",{id:Math.random().toString(36).slice(2,10),txt:t,t:FB.heure()}).then(()=>{$("msg-t").value="";$("msg-ok").textContent="✓ Envoyé : « "+t.slice(0,60)+(t.length>60?"…":"")+" »";});return;}
   if(b.dataset.o){ON=b.dataset.o;rendre();}
-  if(b.dataset.m){$("pop").classList.toggle("on");}
+  if(b.dataset.m){$("msg").classList.remove("on");$("pop").classList.toggle("on");}
   if(b.dataset.ph){FB.ecrire("phase",b.dataset.ph);$("pop").classList.remove("on");}
   if(b.id==="raz"){if(!raz){raz=1;b.textContent="Confirmer : tout effacer sauf la préparation et ses photos";return;}raz=0;b.textContent="↺ Effacer la partie (garde la préparation)";
     Promise.all([FB.lire("prep"),FB.lire("media")]).then(([p,m])=>FB.ecrire("",{prep:p||null,media:m||null,phase:"hall",id:Math.random().toString(36).slice(2,8)})).then(()=>location.reload());}});

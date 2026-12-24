@@ -702,3 +702,20 @@ firebase/app/dist/esm/index.esm.js:
 /* Nouvelle partie (« Effacer la partie ») : chaque page ouverte repart de zéro */
 (function(){function suivre(){window.FB.ecouter("id",function(v){if(!v)return;var o=localStorage.getItem("noel-partie");localStorage.setItem("noel-partie",v);if(o&&o!==v){localStorage.removeItem("noel-prenom");location.reload();}});}
 if(window.FB)suivre();else addEventListener("fb-pret",suivre);})();
+
+/* Message de l'organisateur : plein écran sur les téléphones des joueurs */
+(function(){var p=location.pathname.split("/").pop()||"index.html",role=new URLSearchParams(location.search).get("role")||"j";
+if(!(p==="jeu.html"||p==="joueur-revelation.html"||(p==="hall.html"&&role==="j")))return;
+var off=0,der=null;
+function vues(){try{return JSON.parse(localStorage.getItem("noel-annonces-vues")||"[]");}catch(e){return [];}}
+function montrer(a){if(document.getElementById("annonce-org"))document.getElementById("annonce-org").remove();
+  var z=document.createElement("div");z.id="annonce-org";z.setAttribute("role","alertdialog");z.setAttribute("aria-modal","true");z.setAttribute("aria-label","Message de l'organisateur");
+  z.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#1F2A44;color:#FFF8EE;display:grid;align-content:center;justify-items:center;gap:22px;padding:28px;text-align:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif";
+  var t=document.createElement("small");t.textContent="📣 Message de l'organisateur";t.style.cssText="font-weight:800;font-size:15px;letter-spacing:.04em;color:#FFC531";
+  var m=document.createElement("p");m.textContent=a.txt;m.style.cssText="margin:0;font-weight:800;font-size:clamp(24px,7vw,40px);line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;max-width:640px";
+  var b=document.createElement("button");b.textContent="OK";b.style.cssText="border:0;border-radius:14px;padding:14px 44px;font-weight:800;font-size:18px;font-family:inherit;background:#FFC531;color:#1F2A44;cursor:pointer";
+  b.onclick=function(){var v=vues();v.push(a.id);localStorage.setItem("noel-annonces-vues",JSON.stringify(v.slice(-30)));z.remove();};
+  z.appendChild(t);z.appendChild(m);z.appendChild(b);document.body.appendChild(z);try{navigator.vibrate&&navigator.vibrate([80,60,80]);}catch(e){}b.focus({preventScroll:true});}
+function voir(a){der=a;if(!a||!a.id||!a.txt||!a.t)return;if(vues().indexOf(a.id)>=0)return;if(Date.now()+off-a.t>10*60000)return;montrer(a);}
+function go(){window.FB.ecart(function(o){off=o;});window.FB.ecouter("annonce",function(a){voir(a);});}
+if(window.FB)go();else addEventListener("fb-pret",go);})();
