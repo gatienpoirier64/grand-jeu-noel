@@ -698,3 +698,7 @@ firebase/app/dist/esm/index.esm.js:
    * limitations under the License.
    *)
 */
+
+/* Nouvelle partie (« Effacer la partie ») : chaque page ouverte repart de zéro */
+(function(){function suivre(){window.FB.ecouter("id",function(v){if(!v)return;var o=localStorage.getItem("noel-partie");localStorage.setItem("noel-partie",v);if(o&&o!==v){localStorage.removeItem("noel-prenom");location.reload();}});}
+if(window.FB)suivre();else addEventListener("fb-pret",suivre);})();
