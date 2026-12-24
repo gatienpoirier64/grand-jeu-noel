@@ -236,7 +236,7 @@ function brancher(){
  FB.ecouter("equipes",v=>{v=v||{};EQ.forEach((e,k)=>{const x=v[k]||{};e.nom=x.nom||null;e.photo=x.photo||null;CHEF[k]=x.chef||null;});rendre();});
  FB.ecouter("joueurs",v=>{v=v||{};J.length=0;Object.entries(v).forEach(([id,x])=>J.push({id,nom:x.nom,eq:x.eq,quiz:!!x.quiz,ts:x.ts||0,moi:id===MOI}));const m=moi();S.p.eq=m?m.eq:null;rendre();});
 }
-setInterval(()=>{const a=S.lance;majLance();if(a!==S.lance||S.lance===1)rendre();},250);
+setInterval(()=>{const a=S.lance,d=S.dec;majLance();if(a!==S.lance||(S.lance===1&&S.dec!==d))rendre();},250);
 const reduire=f=>new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,480/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72));URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);});
 
 /* ---------- Télé ---------- */

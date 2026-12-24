@@ -42,6 +42,7 @@ function rendre(){const K=ks();if(!K.length){$("m").innerHTML='<p class="mini">L
   let h='<section class="carte"><h2>Les équipes</h2>'+K.map(k=>{const g=JEU[k],e=EQS[k]||{},ep=g.ep||{},n=Object.values(JOUEURS).filter(j=>j.eq===k).length;
     const en=EN.filter(i=>ep[i]&&ep[i].ok).length,re=RE.filter(i=>ep[i]&&ep[i].ok).length,err=Object.values(ep).reduce((a,x)=>a+(x.err||0),0),qz=Object.values(g.quiz||{}).filter(q=>q.fait).length;
     return '<div class="eq"><div class="pho" style="background-image:'+(e.photo?'url('+e.photo+')':'linear-gradient(135deg,#8A6BE0,#4B338F)')+'"></div><div><b>'+esc(e.nom||("Équipe "+(k+1)))+'</b><small>'+n+' joueur'+(n>1?'s':'')+' · '+en+'/5 énigmes · '+re+'/5 recherches · '+qz+'/8 quiz · '+err+' erreur'+(err>1?'s':'')+'</small><div class="barres">'+EN.concat(RE).map(i=>'<i class="'+(ep[i]&&ep[i].ok?'v':'')+'"></i>').join("")+'</div></div></div>';}).join("")+'</section>';
+  h+='<section class="carte"><h2>🎙 Doublages enregistrés</h2>'+K.map(k=>{const g=JEU[k],e=EQS[k]||{},d=g.dbl||{};const b=[0,1,2].map(j=>d[j]?'<button class="btn clair" style="width:auto;padding:6px 10px" data-a="ecoute" data-k="'+k+'_'+j+'">▶ Vidéo '+(j+1)+'</button>':'<span class="mini">Vidéo '+(j+1)+' : rien</span>').join(" ");return '<div class="vg"><span><b>'+esc(e.nom||("Équipe "+(k+1)))+'</b></span><span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center">'+b+'</span></div>';}).join("")+'</section>';
   if(!fin){h+='<section class="carte"><h2>Temps</h2><div class="g2"><button class="btn clair" data-a="plus5">+5 min pour tous</button><button class="btn rouge" data-a="conf">Terminer maintenant</button></div>'+(conf?'<p class="mini">Les téléphones afficheront « Rendez-vous dans le salon ». Sûr ?</p><div class="g2"><button class="btn rouge" data-a="fin">Oui, terminer</button><button class="btn clair" data-a="annul">Annuler</button></div>':'')+'</section>';
     const mo=g0.moments||[],el=now()-g0.t0;
     h+='<section class="carte"><h2>Les 8 vagues de quiz</h2><p class="mini">Elles tombent toutes seules au moment prévu. Tu peux en déclencher une plus tôt.</p>'+VAGUES.map((v,i)=>{const id="w"+i,tombe=K.every(k=>(JEU[k].force||[]).includes(id))||el>=(mo[i]||99)*60000;return '<div class="vg"><span>'+v[0]+' <b>'+v[1]+'</b><br><span class="mini">'+(tombe?'<span class="ok">✓ Tombée</span>':'Prévue à '+mmss((mo[i]||0)*60000)+' · dans '+mmss((mo[i]||0)*60000-el))+'</span></span>'+(tombe?'':'<button class="btn clair" data-a="quiz" data-k="'+i+'">⚡ Déclencher</button>')+'</div>';}).join("")+'</section>';}
@@ -50,6 +51,7 @@ function rendre(){const K=ks();if(!K.length){$("m").innerHTML='<p class="mini">L
 function tick(){const K=ks();if(!K.length)return;const g=JEU[K[0]];$("chrono").textContent=K.every(k=>JEU[k].fin)?"Fini":mmss(reste(g));}
 setInterval(()=>{tick();},1000);setInterval(()=>{if(!document.activeElement||document.activeElement===document.body)rendre();},15000);
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,K=ks(),u={};
+  if(a==="ecoute"){ecouter(b.dataset.k);return;}
   if(a==="plus5")K.forEach(k=>u[k+"/ajout"]=(JEU[k].ajout||0)+5);
   if(a==="conf"){conf=1;rendre();return;}
   if(a==="annul"){conf=null;rendre();return;}
@@ -61,4 +63,10 @@ FB.ecart(o=>OFF=o);FB.ecouter("prep/duree",d=>{if(+d>0){DUREE=+d;rendre();}});
 FB.ecouter("jeu",v=>{JEU={};Object.entries(v||{}).forEach(([k,g])=>{if(g)JEU[k]=g;});rendre();});
 FB.ecouter("equipes",v=>{EQS=v||{};rendre();});
 FB.ecouter("joueurs",v=>{JOUEURS=v||{};rendre();});
+function ecouter(cle){const [k,j]=cle.split("_");Promise.all([FB.lire("voix/"+cle),FB.lire("prep/doublage/"+j+"/fichier")]).then(([vx,url])=>{if(!vx||!vx.d){alert("Enregistrement introuvable.");return;}
+  const z=document.createElement("div");z.style.cssText="position:fixed;inset:0;z-index:50;background:#0b1120;display:grid;align-content:center;gap:14px;padding:18px";
+  z.innerHTML=(url?'<video playsinline muted preload="auto" src="'+String(url).replace(/"/g,"")+'" style="width:100%;border-radius:12px;background:#000"></video>':'')+'<audio preload="auto" src="'+vx.d+'"></audio><p style="color:#fff;text-align:center;margin:0;font-weight:700">'+esc((EQS[k]||{}).nom||("Équipe "+(+k+1)))+' · vidéo '+(+j+1)+(vx.par?' · par '+esc(vx.par):'')+'</p><button class="btn" data-z="go">▶ Lire</button><button class="btn clair" data-z="x">Fermer</button>';
+  document.body.appendChild(z);const V=z.querySelector("video"),A=z.querySelector("audio");
+  const sync=setInterval(()=>{if(V&&!V.paused&&!A.paused&&Math.abs(A.currentTime-V.currentTime)>0.25)A.currentTime=V.currentTime;if(V&&V.ended)A.pause();},500);
+  z.onclick=ev=>{const t=ev.target.closest("[data-z]");if(!t)return;if(t.dataset.z==="x"){clearInterval(sync);A.pause();if(V)V.pause();z.remove();return;}A.currentTime=0;if(V){V.currentTime=0;V.play().catch(()=>{});}A.play().catch(()=>{});};});}
 </script></body></html>
