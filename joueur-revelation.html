@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Téléphone joueur · révélation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--nuit:#1F2A44;--nuit2:#151d31;--or:#FFC531;--creme:#FFF8EE;--menthe:#2BD18A;--gris:#aab3c7}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 70% at 50% 0%,#2b3a5e,var(--nuit) 55%,var(--nuit2));color:#fff;font:700 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.app{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 16px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gris)}
+.top b{color:#fff}
+.ecr{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:20px 0;animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.etq{font-size:13px;font-weight:800;color:var(--or);letter-spacing:.04em;text-transform:uppercase;margin:0}
+h1{font:800 32px/1.05 "Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.02em}
+.big{font-size:64px;line-height:1}
+p{margin:0;color:#dfe4ef;max-width:34ch}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;font:800 16px "Plus Jakarta Sans";background:var(--or);color:var(--nuit);cursor:pointer;box-shadow:0 4px 0 #b98400}
+.btn.clair{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:1.5px solid rgba(255,255,255,.18)}
+.btn:disabled{opacity:.5}
+.liste{display:grid;gap:10px;width:100%}
+.ok{background:rgba(43,209,138,.15);border:1.5px solid var(--menthe);color:var(--menthe);border-radius:14px;padding:12px 14px;font-weight:800;width:100%}
+input{width:100%;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:12px 14px;font:700 16px "Plus Jakarta Sans"}
+input::placeholder{color:#8f99b0}
+.seg{display:flex;gap:6px;width:100%}
+.seg button{flex:1;border:1.5px solid rgba(255,255,255,.2);background:transparent;color:#fff;border-radius:12px;padding:9px;font:800 14px "Plus Jakarta Sans";cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--nuit)}
+.att{font-size:14px;color:var(--gris)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app"><div class="top"><span>Le grand jeu de Noël</span><b id="moi"></b></div><div id="corps"></div></div>
+<script src="fb.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let MOI={nom:"",eq:null,key:null};const MID=localStorage.getItem("noel-id");
+const CLE="noel-rev-joueur";
+let J=JSON.parse(localStorage.getItem(CLE)||"null")||{votes:{},degu:{},prep:0,quiz:{}};let ETAT=null;
+let CLEJ=CLE;const sauver=()=>localStorage.setItem(CLEJ,JSON.stringify(J));
+let E=null;
+function lire(){E=ETAT;if(E&&E.keys&&MOI.key!=null)MOI.eq=E.keys.indexOf(MOI.key);}
+const nomEq=k=>E&&E.eqs[k]?E.eqs[k][1]+" "+E.eqs[k][0]:"";
+const ecr=(etq,titre,big,txt,extra)=>'<div class="ecr">'+(etq?'<p class="etq">'+etq+'</p>':'')+(big?'<div class="big">'+big+'</div>':'')+'<h1>'+titre+'</h1>'+(txt?'<p>'+txt+'</p>':'')+(extra||'')+'</div>';
+function vue(){
+  if(!E)return ecr("","Tout le monde sur le canapé","🛋️");
+  const e=E.e;
+  if(e==="auto")return E.fin?ecr("Fin du jeu","Tout le monde sur le canapé !","🛋️"):ecr("","Jeu en cours","⏳");
+  if(e==="rire")return ecr("Ensemble","Essayez de ne pas rire","😐");
+  if(e==="liste"){const L=E.lec;
+    if(L&&L.i>-2&&L.eq===MOI.eq&&L.nom===MOI.nom)return ecr("La liste maudite","C'est toi qui lis !","😶","Mets-toi face à tout le monde. Les mots s'affichent sur la télé. Surtout, ne ris pas.");
+    if(L&&L.i===-2)return ecr("La liste maudite","Qui va lire ?","🤔","L'organisateur choisit le lecteur.");
+    if(L)return ecr("La liste maudite",esc(L.nom)+" lit la liste de "+esc(nomEq(L.k)),"🤫","Fais-le craquer… sans toucher.");
+    return ecr("Ensemble","La liste maudite","📜");}
+  if(e==="doubl"){const v=E.dScene+1;
+    if(E.dScene>=3)return ecr("Le doublage","Merci les artistes !","🎬");
+    if(E.dVote){const deja=J.votes[E.dScene];
+      if(deja!=null)return ecr("Vote · vidéo "+v+" / 3","Vote envoyé","🗳️","Tu as voté pour "+esc(nomEq(deja))+". Attendez les autres.");
+      return ecr("Vote · vidéo "+v+" / 3","Qui était le plus drôle ?","🗳️","Pas ta propre équipe.",'<div class="liste">'+E.eqs.map((q,k)=>k===MOI.eq?'':'<button class="btn clair" data-a="vote" data-k="'+k+'">'+esc(q[1]+" "+q[0])+'</button>').join("")+'</div>');}
+    if(E.dCour===MOI.eq)return ecr("Le doublage · vidéo "+v+" / 3","À vous !","🎙️","Doublez la vidéo qui passe à la télé, sans le son. Le plus drôle l'emporte.");
+    return ecr("Le doublage · vidéo "+v+" / 3",esc(nomEq(E.dCour))+" double","🍿");}
+  if(e==="degu"){const p=J.prep,d=J.degu[p]||{};const env=d.env;
+    return '<div class="ecr" style="justify-content:flex-start"><p class="etq">La dégustation</p><h1>Quels ingrédients ?</h1><div class="seg">'+[0,1,2].map(i=>'<button data-a="prep" data-k="'+i+'" aria-pressed="'+(p===i)+'">Préparation '+(i+1)+(J.degu[i]&&J.degu[i].env?' ✓':'')+'</button>').join("")+'</div>'+
+      (env?'<div class="ok">✓ Réponses envoyées pour la préparation '+(p+1)+'</div>':'<div class="liste">'+[0,1,2,3,4].map(i=>'<input id="ing'+i+'" placeholder="Ingrédient '+(i+1)+'" value="'+esc((d.r||[])[i]||"")+'">').join("")+'<button class="btn" data-a="degu">Envoyer</button></div>')+'</div>';}
+  if(e==="sond")return E.sq>=E.nbSq?ecr("Le quiz","Fin du quiz","🎉"):ecr("Le quiz · question "+(E.sq+1)+" / "+E.nbSq,"Regardez la télé","📺");
+  if(e==="pts"){if(E.champ)return ecr("Le grand jeu de Noël","Bravo à tous !","🏆",E.champ.map(nomEq).map(esc).join(" et ")+" remportent le grand jeu de Noël.");
+    return ecr("La révélation","Regardez la télé","📺");}
+  return "";}
+function rendre(){lire();$("moi").textContent=MOI.nom+" · "+(E&&E.eqs[MOI.eq]?E.eqs[MOI.eq][1]+" "+E.eqs[MOI.eq][0]:"");const h=vue(),c=$("corps");if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h;}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,k=b.dataset.k;
+  if(a==="vote"){J.votes[E.dScene]=+k;FB.ecrire("revVotes/"+E.dScene+"/"+MID,E.keys[+k]);}
+  if(a==="prep")J.prep=+k;
+  if(a==="degu"){const r=[0,1,2,3,4].map(i=>$("ing"+i).value.trim());J.degu[J.prep]={r,env:true};FB.ecrire("degu/"+MOI.key+"/"+J.prep,{r,t:FB.heure(),par:MID});}
+  if(a==="rep")J.quiz[E.sq]=+k;
+  if(a==="rep-n"){const v=$("rep").value.trim();if(!v)return;J.quiz[E.sq]=v;}
+  sauver();rendre();});
+function brancher(){FB.ecouter("id",id=>{const c="noel-rev-joueur-"+(id||"0");try{J=JSON.parse(localStorage.getItem(c)||"null")||{votes:{},degu:{},prep:0,quiz:{}};}catch(e){}CLEJ=c;rendre();});FB.ecouter("joueurs/"+MID,j=>{if(j){MOI.nom=j.nom;MOI.key=j.eq;}rendre();});FB.ecouter("rev/j",v=>{ETAT=v;rendre();});}
+if(window.FB)brancher();else addEventListener("fb-pret",brancher);
+rendre();
+})();
+</script>
+</body>
+</html>

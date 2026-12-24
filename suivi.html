@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--nuit:#1F2A44;--or:#FFC531;--creme:#FFF8EE;--ligne:#E6DAC3;--gris:#5B6478;--vert:#1E7A4E;--rouge:#C7362A}
+*{box-sizing:border-box}body{margin:0;background:var(--creme);color:var(--nuit);font:600 15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
+.haut{background:var(--nuit);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+.haut h1{font:800 20px "Bricolage Grotesque";margin:0}.haut small{display:block;color:var(--or);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.chrono{font:800 28px "Bricolage Grotesque";color:var(--or)}
+main{padding:14px;display:grid;gap:12px;max-width:620px;margin:0 auto}
+.carte{background:#fff;border:1.5px solid var(--ligne);border-radius:18px;padding:14px;display:grid;gap:10px}
+h2{font:800 17px "Bricolage Grotesque";margin:0}
+.eq{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ligne)}.eq:first-of-type{border-top:0}
+.pho{width:44px;height:44px;border-radius:12px;background:#ddd center/cover}
+.eq b{display:block}.eq small{color:var(--gris);font-size:12.5px}
+.barres{display:flex;gap:3px;margin-top:4px}.barres i{flex:1;height:6px;border-radius:3px;background:#eee}.barres i.v{background:#2BD18A}.barres i.r{background:#E5533D}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:0;border-radius:14px;padding:12px;font:800 15px "Plus Jakarta Sans";cursor:pointer;background:var(--or);color:var(--nuit);width:100%}
+.btn.clair{background:#fff;border:1.5px solid var(--ligne)}.btn.rouge{background:var(--rouge);color:#fff}
+.vg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ligne)}.vg:first-of-type{border-top:0}
+.vg .btn{width:auto;padding:8px 12px;font-size:13px}
+.mini{color:var(--gris);font-size:13px;margin:0}
+.ok{color:var(--vert);font-weight:800}
+</style></head>
+<body>
+<div class="haut"><div><small>Organisateur</small><h1>Jeu en cours</h1></div><div class="chrono" id="chrono">–</div></div>
+<main id="m"><p class="mini">Chargement…</p></main>
+<script src="fb.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EN=["fragments","superpose","biblio","fils","morse"],RE=["carte","flou","indices","flash","piece"];
+const VAGUES=[["🤪","Quiz Équipes 1"],["🧮","Calcul mental 1"],["🏛️","Capitales 1"],["🎵","Blind test 1"],["🤪","Quiz Équipes 2"],["🏛️","Capitales 2"],["🧮","Calcul mental 2"],["🎵","Blind test 2"]];
+const DUREE=40;
+let JEU={},EQS={},JOUEURS={},OFF=0,conf=null;
+const now=()=>Date.now()+OFF;
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+const ks=()=>Object.keys(JEU).map(Number).sort((a,b)=>a-b);
+const reste=g=>g.t0?(DUREE+(g.ajout||0))*60000-(now()-g.t0):DUREE*60000;
+function rendre(){const K=ks();if(!K.length){$("m").innerHTML='<p class="mini">La partie n\'a pas encore été lancée depuis le hall.</p>';return;}
+  const g0=JEU[K[0]],fin=K.every(k=>JEU[k].fin);
+  let h='<section class="carte"><h2>Les équipes</h2>'+K.map(k=>{const g=JEU[k],e=EQS[k]||{},ep=g.ep||{},n=Object.values(JOUEURS).filter(j=>j.eq===k).length;
+    const en=EN.filter(i=>ep[i]&&ep[i].ok).length,re=RE.filter(i=>ep[i]&&ep[i].ok).length,err=Object.values(ep).reduce((a,x)=>a+(x.err||0),0),qz=Object.values(g.quiz||{}).filter(q=>q.fait).length;
+    return '<div class="eq"><div class="pho" style="background-image:'+(e.photo?'url('+e.photo+')':'linear-gradient(135deg,#8A6BE0,#4B338F)')+'"></div><div><b>'+esc(e.nom||("Équipe "+(k+1)))+'</b><small>'+n+' joueur'+(n>1?'s':'')+' · '+en+'/5 énigmes · '+re+'/5 recherches · '+qz+'/8 quiz · '+err+' erreur'+(err>1?'s':'')+'</small><div class="barres">'+EN.concat(RE).map(i=>'<i class="'+(ep[i]&&ep[i].ok?'v':'')+'"></i>').join("")+'</div></div></div>';}).join("")+'</section>';
+  if(!fin){h+='<section class="carte"><h2>Temps</h2><div class="g2"><button class="btn clair" data-a="plus5">+5 min pour tous</button><button class="btn rouge" data-a="conf">Terminer maintenant</button></div>'+(conf?'<p class="mini">Les téléphones afficheront « Tout le monde sur le canapé ». Sûr ?</p><div class="g2"><button class="btn rouge" data-a="fin">Oui, terminer</button><button class="btn clair" data-a="annul">Annuler</button></div>':'')+'</section>';
+    const mo=g0.moments||[],el=now()-g0.t0;
+    h+='<section class="carte"><h2>Les 8 vagues de quiz</h2><p class="mini">Elles tombent toutes seules au moment prévu. Tu peux en déclencher une plus tôt.</p>'+VAGUES.map((v,i)=>{const id="w"+i,tombe=K.every(k=>(JEU[k].force||[]).includes(id))||el>=(mo[i]||99)*60000;return '<div class="vg"><span>'+v[0]+' <b>'+v[1]+'</b><br><span class="mini">'+(tombe?'<span class="ok">✓ Tombée</span>':'Prévue à '+mmss((mo[i]||0)*60000)+' · dans '+mmss((mo[i]||0)*60000-el))+'</span></span>'+(tombe?'':'<button class="btn clair" data-a="quiz" data-k="'+i+'">⚡ Déclencher</button>')+'</div>';}).join("")+'</section>';}
+  else h+='<section class="carte"><h2>🛋️ Tout le monde sur le canapé</h2><p class="mini">Les téléphones affichent la fin. Passe à la révélation quand tout le monde est installé.</p><button class="btn" data-a="rev">Passer à la révélation</button></section>';
+  $("m").innerHTML=h;tick();}
+function tick(){const K=ks();if(!K.length)return;const g=JEU[K[0]];$("chrono").textContent=K.every(k=>JEU[k].fin)?"Fini":mmss(reste(g));}
+setInterval(()=>{tick();},1000);setInterval(()=>{if(!document.activeElement||document.activeElement===document.body)rendre();},15000);
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,K=ks(),u={};
+  if(a==="plus5")K.forEach(k=>u[k+"/ajout"]=(JEU[k].ajout||0)+5);
+  if(a==="conf"){conf=1;rendre();return;}
+  if(a==="annul"){conf=null;rendre();return;}
+  if(a==="fin"){conf=null;K.forEach(k=>u[k+"/fin"]=true);}
+  if(a==="quiz"){const id="w"+b.dataset.k;K.forEach(k=>{const f=(JEU[k].force||[]).slice();if(!f.includes(id)){f.push(id);u[k+"/force"]=f;u[k+"/quiz/"+id+"/ouvAt"]=now()-JEU[k].t0;}});}
+  if(a==="rev"){FB.ecrire("phase","rev");return;}
+  if(Object.keys(u).length)FB.maj("jeu",u);});
+FB.ecart(o=>OFF=o);
+FB.ecouter("jeu",v=>{JEU={};Object.entries(v||{}).forEach(([k,g])=>{if(g)JEU[k]=g;});rendre();});
+FB.ecouter("equipes",v=>{EQS=v||{};rendre();});
+FB.ecouter("joueurs",v=>{JOUEURS=v||{};rendre();});
+</script></body></html>

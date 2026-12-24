@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Organisateur · Le grand jeu de Noël</title>
+<meta name="theme-color" content="#1F2A44">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--nuit:#1F2A44;--or:#FFC531;--creme:#FFF8EE;--ligne:#E6DAC3;--rouge:#C7362A}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--creme);color:var(--nuit);font:700 14px "Plus Jakarta Sans",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+nav{display:flex;background:var(--nuit);padding:6px 6px 0;gap:4px;flex:none;align-items:flex-end}
+nav button{flex:1;border:0;border-radius:12px 12px 0 0;padding:10px 4px;background:transparent;color:#aeb6c8;font:800 13px "Plus Jakarta Sans";cursor:pointer}
+nav button[aria-current=true]{background:var(--creme);color:var(--nuit)}
+nav .pt{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2BD18A;margin-left:4px;vertical-align:middle}
+nav .menu{flex:0 0 40px;font-size:18px}
+main{flex:1;min-height:0;position:relative}
+iframe{border:0;width:100%;height:100%;display:none;position:absolute;inset:0;background:var(--creme)}iframe.on{display:block}
+.pin{position:fixed;inset:0;background:var(--nuit);color:#fff;display:grid;place-content:center;gap:14px;text-align:center;padding:20px;z-index:9}
+.pin h1{font:800 26px "Bricolage Grotesque";margin:0}.pin input{font:800 28px "Plus Jakarta Sans";text-align:center;letter-spacing:.3em;border-radius:14px;border:0;padding:12px;width:220px}
+.pop{position:fixed;top:48px;right:8px;background:#fff;border:1.5px solid var(--ligne);border-radius:16px;padding:12px;display:none;gap:8px;z-index:5;width:280px;box-shadow:0 10px 30px #0003}
+.pop.on{display:grid}.pop a,.pop button{display:block;text-align:left;border:0;background:#f5efe4;border-radius:10px;padding:10px;font:800 14px "Plus Jakarta Sans";color:var(--nuit);text-decoration:none;cursor:pointer}
+.pop .rouge{background:var(--rouge);color:#fff}.pop small{color:#5B6478;font-weight:600}
+</style></head>
+<body>
+<div class="pin" id="pin"><h1>Organisateur</h1><p>Entre ton code</p><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Code organisateur"></div>
+<nav id="nav"></nav>
+<div class="pop" id="pop">
+  <small>Liens à partager</small>
+  <a id="l-j" target="_blank">📱 Lien joueurs</a>
+  <a id="l-t" target="_blank">📺 Lien télé</a>
+  <small>Phase de la partie</small>
+  <button data-ph="hall">Revenir au hall</button>
+  <button data-ph="jeu">Passer au jeu</button>
+  <button data-ph="rev">Passer à la révélation</button>
+  <button class="rouge" id="raz">↺ Effacer la partie (garde la préparation)</button>
+</div>
+<main id="main"></main>
+<script src="fb.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const PIN_DEF="2512";
+const ONGLETS=[["prep","Préparation","preparation.html"],["hall","Hall","hall.html?role=o"],["jeu","Jeu","suivi.html"],["rev","Révélation","revelation.html?role=o"]];
+let PH="hall",ON=sessionStorage.getItem("noel-onglet")||"hall",raz=0;const F={};
+function frame(id){if(!F[id]){const o=ONGLETS.find(x=>x[0]===id),f=document.createElement("iframe");f.src=o[2];f.title=o[1];$("main").appendChild(f);F[id]=f;}return F[id];}
+function rendre(){sessionStorage.setItem("noel-onglet",ON);
+  $("nav").innerHTML=ONGLETS.map(o=>'<button data-o="'+o[0]+'" aria-current="'+(ON===o[0])+'">'+o[1]+(PH===o[0]?'<span class="pt" title="Phase en cours"></span>':'')+'</button>').join("")+'<button class="menu" data-m="1" aria-label="Menu">⋯</button>';
+  Object.values(F).forEach(f=>f.classList.remove("on"));frame(ON).classList.add("on");}
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b){if(!ev.target.closest(".pop"))$("pop").classList.remove("on");return;}
+  if(b.dataset.o){ON=b.dataset.o;rendre();}
+  if(b.dataset.m){$("pop").classList.toggle("on");}
+  if(b.dataset.ph){FB.ecrire("phase",b.dataset.ph);$("pop").classList.remove("on");}
+  if(b.id==="raz"){if(!raz){raz=1;b.textContent="Confirmer : tout effacer sauf la préparation";return;}raz=0;b.textContent="↺ Effacer la partie (garde la préparation)";
+    FB.lire("prep").then(p=>FB.ecrire("",{prep:p||null,phase:"hall",id:Math.random().toString(36).slice(2,8)})).then(()=>location.reload());}});
+addEventListener("message",ev=>{const d=ev.data||{};if(d.onglet){ON=d.onglet;rendre();}});
+const base=location.href.replace(/orga\.html.*$/,"");$("l-j").href=base;$("l-j").textContent="📱 Lien joueurs : "+base.replace(/^https?:\/\//,"");$("l-t").href=base+"tele.html";$("l-t").textContent="📺 Lien télé : …/tele.html";
+function entrer(){$("pin").remove();rendre();FB.ecouter("phase",p=>{const n=p||"hall";if(n!==PH){const suivre=PH!==n;PH=n;if(suivre&&n!=="hall")ON=n;rendre();}});}
+let PIN=PIN_DEF;FB.ecouter("prep/pin",p=>{if(p)PIN=String(p);});
+if(sessionStorage.getItem("noel-orga")==="1")entrer();
+else{$("code").focus();$("code").addEventListener("input",e=>{if(e.target.value===PIN){sessionStorage.setItem("noel-orga","1");entrer();}else if(e.target.value.length>=PIN.length){e.target.value="";}});}
+</script></body></html>

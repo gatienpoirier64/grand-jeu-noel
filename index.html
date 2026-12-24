@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Le grand jeu de Noël</title>
+<meta name="theme-color" content="#1F2A44">
+<style>html,body{margin:0;height:100%;background:#1F2A44}iframe{border:0;width:100%;height:100dvh;display:block}</style></head>
+<body><iframe id="f" title="Le grand jeu de Noël"></iframe>
+<script src="fb.js"></script>
+<script>
+const PAGES={hall:"hall.html?role=j",jeu:"jeu.html",rev:"joueur-revelation.html"};
+let cur=null;FB.ecouter("phase",p=>{const u=PAGES[p]||PAGES.hall;if(u!==cur){cur=u;document.getElementById("f").src=u;}});
+</script></body></html>

@@ -1,0 +1,330 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le grand jeu de Noël</title>
+<meta name="claude:search" content="Démo du hall d'accueil d'un jeu de soirée de Noël : un écran télé avec un QR code et les équipes qui se remplissent, et un téléphone où l'on entre son prénom, rejoint une équipe, choisit le nom et la photo de groupe si l'on est capitaine, puis répond à un questionnaire.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, soirée entre adultes, même univers que les démos joueur, orga et révélation
+   IDEA le hall d'un grand jeu télévisé : on s'inscrit, on forme les équipes, l'animateur présente les règles à l'écran
+   PICTURE l'écran télé 16:9, qui se remplit des joueurs en direct puis affiche les règles
+   COLOUR nuit #1F2A44, crème #FFF8EE, or #FFC531, les 4 couleurs du jeu
+   TYPE Bricolage Grotesque + Plus Jakarta Sans, comme les autres démos
+   LAYOUT ordinateur : télé à gauche, téléphone à droite (joueur ou orga) ; téléphone : écran plein + mini télé en bas */
+:root{color-scheme:light;--nuit:#1F2A44;--nuit2:#151d31;--creme:#FFF8EE;--or:#FFC531;--or-f:#D99A00;--rouge:#E0393E;--vert:#1E9E5A;--bleu:#2F6FDB;--jaune:#F2B705;--gris:#5B6478;--ligne:#EADFCB;--menthe:#2BD18A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--creme);color:var(--nuit);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1400px;margin:0 auto;padding:20px max(3vw,16px,env(safe-area-inset-right,0px)) 32px max(3vw,16px,env(safe-area-inset-left,0px))}
+h1{font:800 clamp(28px,4vw,40px)/1.05 "Bricolage Grotesque",sans-serif;margin:0 0 4px;letter-spacing:-.02em}
+.sous{margin:0 0 16px;color:var(--gris)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:28px;align-items:start}
+.lbl{font-weight:800;font-size:14px;color:var(--gris);margin:0 0 8px}
+.tv-box{background:#0c111d;border-radius:18px;padding:14px 14px 22px;box-shadow:0 18px 40px -24px #1f2a4499;position:relative}
+.tv-box::after{content:"";position:absolute;left:50%;bottom:-14px;width:120px;height:14px;transform:translateX(-50%);background:#0c111d;border-radius:0 0 8px 8px}
+.tv{container-type:inline-size;aspect-ratio:16/9;background:radial-gradient(120% 90% at 50% 0%,#2b3a5e,var(--nuit) 55%,var(--nuit2));color:#fff;border-radius:6px;overflow:hidden;position:relative;display:grid}
+.ecr{display:grid;place-items:center;padding:3.4cqw 4cqw;animation:in .45s ease-out;position:relative}
+@keyframes in{from{opacity:0;transform:scale(.98)}}
+.mid{display:grid;justify-items:center;text-align:center;gap:2.4cqw;width:100%}
+.tv .big{font:800 7.5cqw/1 "Bricolage Grotesque";letter-spacing:-.03em;margin:0}
+.tv .txt{font-size:2cqw;color:#ffffffc4;margin:0}
+.acc{display:grid;grid-template-columns:auto 1fr;gap:4cqw;align-items:center;width:100%}
+.qr{width:19cqw;background:#fff;border-radius:1.4cqw;padding:1.2cqw;display:grid;gap:.8cqw;justify-items:center;color:var(--nuit)}
+.qr svg{width:100%;height:auto;display:block}
+.qr b{font:800 1.6cqw "Plus Jakarta Sans"}
+.acc-d{display:grid;gap:2cqw;text-align:left}
+.acc-d .big{font-size:6.6cqw}
+.rejoindre{font:700 1.9cqw "Plus Jakarta Sans";color:var(--or)}
+.colonnes{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw}
+.col{background:#ffffff10;border-radius:1.2cqw;padding:1.2cqw;display:grid;gap:.7cqw;align-content:start;min-height:17cqw}
+.col-h{display:flex;gap:.8cqw;align-items:center}
+.pho{width:3.6cqw;height:3.6cqw;border-radius:.8cqw;flex:none;display:grid;place-items:center;font:800 1.6cqw "Bricolage Grotesque";color:#fff;background-size:cover;background-position:center}
+.col-h b{font:800 1.5cqw/1.1 "Bricolage Grotesque";text-align:left}
+.col-h b small{display:block;font:700 1.1cqw "Plus Jakarta Sans";color:#ffffff8c}
+.noms{display:flex;flex-wrap:wrap;gap:.5cqw}
+.noms span{font:700 1.2cqw "Plus Jakarta Sans";background:#ffffff1c;border-radius:99px;padding:.3cqw .9cqw;animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.compte{font:700 1.5cqw "Plus Jakarta Sans";color:#ffffffa8}
+.regle{display:grid;grid-template-rows:auto 1fr auto;height:100%;width:100%;gap:2cqw;padding:1cqw 0}
+.regle .big{font-size:5.6cqw}
+.regle .num{font:700 1.5cqw "Plus Jakarta Sans";color:var(--or);text-align:center}
+.reg-c{display:grid;align-items:center}
+.etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw}
+.et4{display:grid;justify-items:center;text-align:center;gap:1cqw;position:relative}
+.et4+.et4::before{content:"›";position:absolute;left:-1.6cqw;top:3.2cqw;font:800 4cqw/1 "Plus Jakarta Sans";color:var(--or)}
+.et4 .ico{width:11cqw;height:11cqw;border-radius:2cqw;background:#ffffff12;display:grid;place-items:center}
+.et4 .ico svg{width:7.5cqw;height:7.5cqw}
+.et4 b{font:800 2cqw/1.1 "Bricolage Grotesque"}
+.et4 span{font-size:1.5cqw;color:#ffffffb0;line-height:1.3}
+.coul4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw}
+.c4{border-radius:1.6cqw;padding:2.4cqw 1.6cqw;display:grid;justify-items:center;gap:1cqw;text-align:center}
+.c4 svg{width:6cqw;height:6cqw}
+.c4 b{font:800 3cqw/1 "Bricolage Grotesque"}
+.c4 strong{font:800 1.8cqw "Plus Jakarta Sans"}
+.c4 span{font-size:1.45cqw;line-height:1.3;opacity:.92}
+.cr{background:#D2343A}.cv{background:#1E9A5A}.cb{background:#2A62C9}.cj{background:#E9B10C;color:#2A2005}
+.pts4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw}
+.p4{background:#ffffff10;border-radius:1.6cqw;padding:2cqw 1.4cqw;display:grid;justify-items:center;gap:1cqw;text-align:center}
+.p4 svg{width:100%;height:8cqw}
+.p4 b{font:800 2.2cqw/1 "Bricolage Grotesque"}
+.p4 span{font-size:1.45cqw;color:#ffffffb8;line-height:1.3}
+.p4.mys{background:var(--or);color:var(--nuit)}.p4.mys span{color:#1f2a44cc}
+.ecl{display:grid;grid-template-columns:auto 1fr;gap:4cqw;align-items:center;max-width:76cqw;margin:0 auto}
+.ecl svg{width:14cqw;height:18cqw}
+.ecl ol{margin:0;padding:0;list-style:none;display:grid;gap:1.6cqw;font:700 2.2cqw/1.3 "Plus Jakarta Sans";text-align:left}
+.ecl li{display:flex;gap:1.4cqw;align-items:center}
+.ecl li i{flex:none;width:3.2cqw;height:3.2cqw;border-radius:99px;background:var(--or);color:var(--nuit);font:800 1.6cqw/3.2cqw "Plus Jakarta Sans";text-align:center;font-style:normal}
+.chif{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw}
+.ch{background:#ffffff10;border-radius:1.6cqw;padding:2.4cqw 1.4cqw;text-align:center;display:grid;gap:1cqw}
+.ch b{font:800 6cqw/1 "Bricolage Grotesque";color:var(--or)}
+.ch span{font-size:1.6cqw;line-height:1.3;color:#ffffffc4}
+.barres-r{display:grid;gap:1.2cqw;width:62cqw;margin:0 auto}
+.barres-r div{height:3cqw;border-radius:.6cqw;display:flex;overflow:hidden;background:#ffffff14}
+.barres-r i{height:100%}
+.decompte{font:800 26cqw/1 "Bricolage Grotesque";color:var(--or);animation:bat 1s ease-out}
+@keyframes bat{from{transform:scale(1.6);opacity:0}}
+.parti{font:800 11cqw/1 "Bricolage Grotesque";animation:bat .6s ease-out}
+.chrono{font:800 13cqw/1 "Bricolage Grotesque";font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tel-col{display:grid;gap:10px}
+.qui{display:flex;gap:6px;background:#fff;border:1.5px solid var(--ligne);border-radius:14px;padding:4px;max-width:370px;width:100%;justify-self:center}
+.qui button{flex:1;border:0;border-radius:10px;padding:9px;font:800 14px "Plus Jakarta Sans",sans-serif;background:none;color:var(--nuit);cursor:pointer;min-height:40px}
+.qui button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.tel-box{width:100%;max-width:370px;justify-self:center}
+.tel{background:#0c111d;border-radius:44px;padding:12px;box-shadow:0 18px 40px -24px #1f2a4499}
+.tel-ecran{background:var(--creme);border-radius:34px;height:720px;display:grid;grid-template-rows:auto 1fr;overflow:hidden;position:relative}
+.tel-haut{background:var(--nuit);color:#fff;padding:18px 18px 14px}
+.tel-haut .et{font-size:13px;font-weight:700;color:var(--or)}
+.tel-haut h3{font:800 24px/1.1 "Bricolage Grotesque";margin:2px 0 0;letter-spacing:-.01em}
+.tel-corps{overflow-y:auto;padding:16px;display:grid;gap:12px;align-content:start}
+.carte{background:#fff;border:1.5px solid var(--ligne);border-radius:16px;padding:14px;display:grid;gap:10px}
+.carte p{margin:0;font-size:14px;color:var(--gris)}
+.carte h4{margin:0;font:800 16px "Bricolage Grotesque"}
+.btn{border:0;border-radius:12px;padding:12px 14px;font:800 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;background:var(--nuit);color:#fff;box-shadow:0 3px 0 #0b1222;min-height:44px}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.or{background:var(--or);color:var(--nuit);box-shadow:0 3px 0 var(--or-f)}
+.btn.contour{background:#fff;color:var(--nuit);border:1.5px solid var(--ligne);box-shadow:0 3px 0 var(--ligne)}
+.btn.rouge{background:var(--rouge);box-shadow:0 3px 0 #a3262a}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn:focus-visible,.choix:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.champ{display:grid;gap:6px;font-weight:800;font-size:14px}
+.champ input{font:700 16px "Plus Jakarta Sans";border:1.5px solid var(--ligne);border-radius:12px;padding:12px;background:#fff;color:var(--nuit);width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choix{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--ligne);border-radius:16px;padding:12px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.choix[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 2px var(--or) inset}
+.choix .pho{width:48px;height:48px;border-radius:12px;font-size:20px}
+.choix b{font:800 16px "Bricolage Grotesque";display:block}
+.choix small{color:var(--gris);font-size:13px;display:block;line-height:1.35}
+.choix em{font-style:normal;font-weight:800;font-size:13px;color:var(--gris)}
+.photo-btn{display:grid;place-items:center;gap:6px;border:2px dashed var(--ligne);border-radius:16px;height:160px;background:#fff;cursor:pointer;color:var(--gris);font-weight:700;font-size:14px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.photo-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo-btn.ok{border-style:solid;border-color:var(--or)}
+.photo-btn.ok span{background:#1f2a44cc;color:#fff;border-radius:99px;padding:4px 10px;align-self:end;margin-bottom:10px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{border:1.5px solid var(--ligne);background:#fff;border-radius:99px;padding:6px 10px;font:700 13px "Plus Jakarta Sans";color:var(--nuit);cursor:pointer;min-height:34px}
+.barre-q{display:flex;gap:4px}
+.barre-q i{flex:1;height:5px;border-radius:9px;background:var(--ligne)}
+.barre-q i.f{background:var(--or)}
+.question{font:800 22px/1.2 "Bricolage Grotesque";margin:6px 0 4px}
+.secret{font-size:13px;color:var(--gris);display:flex;gap:6px;align-items:center}
+.membres{display:grid;gap:6px}
+.membre{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--creme)}
+.membre span{font-size:12px;font-weight:800;color:var(--vert)}
+.membre span.att{color:var(--gris)}
+.membre select{font:700 13px "Plus Jakarta Sans";border:1.5px solid var(--ligne);border-radius:8px;padding:4px;background:#fff;color:var(--nuit)}
+.equipe-tete{display:flex;gap:12px;align-items:center}
+.equipe-tete .pho{width:64px;height:64px;border-radius:16px;font-size:26px}
+.equipe-tete b{font:800 22px/1.1 "Bricolage Grotesque";display:block}
+.equipe-tete small{color:var(--gris);font-weight:700}
+.eq-l{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.eq-l .pho{width:40px;height:40px;border-radius:10px;font-size:16px}
+.eq-l b{font:800 15px "Bricolage Grotesque";display:block;line-height:1.15}
+.eq-l small{color:var(--gris);font-size:12.5px;font-weight:700}
+.pastille{font:800 12px "Plus Jakarta Sans";border-radius:99px;padding:3px 8px;background:#E8F6EE;color:var(--vert);white-space:nowrap}
+.pastille.att{background:#F3EEE4;color:var(--gris)}
+details.eq{border-top:1.5px solid var(--ligne);padding-top:10px}
+details.eq:first-of-type{border-top:0;padding-top:0}
+details.eq summary{list-style:none;cursor:pointer}
+details.eq summary::-webkit-details-marker{display:none}
+details.eq .membres{margin-top:10px}
+.seg{display:flex;gap:4px;background:var(--creme);border-radius:12px;padding:4px}
+.seg button{flex:1;border:0;border-radius:9px;padding:9px;font:800 14px "Plus Jakarta Sans";background:none;color:var(--nuit);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.diapo{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:center;font-weight:800}
+.diapo small{display:block;color:var(--gris);font-size:12px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.chiffres div{background:var(--creme);border-radius:12px;padding:8px 4px}
+.chiffres b{font:800 22px/1 "Bricolage Grotesque";display:block}
+.chiffres small{font-size:12px;color:var(--gris);font-weight:700}
+.alerte{font-size:13px;font-weight:700;color:#8a5a00;background:#FFF2CC;border-radius:10px;padding:8px 10px}
+.plein{position:absolute;inset:0;background:var(--nuit);color:#fff;display:grid;place-items:center;text-align:center;z-index:3;padding:24px}
+.plein .n{font:800 160px/1 "Bricolage Grotesque";color:var(--or);animation:bat 1s ease-out}
+.plein h2{font:800 44px/1 "Bricolage Grotesque";margin:0;animation:bat .6s ease-out}
+.plein p{color:#ffffffb0;margin:10px 0 0}
+.plein .chr{font:800 64px/1 "Bricolage Grotesque";font-variant-numeric:tabular-nums;margin-top:18px;color:var(--or)}
+.chef{font-size:12px;font-weight:800;color:var(--or-f);margin-left:4px}
+.o-act{margin-left:auto;display:flex;gap:6px}.mini{font:800 12px 'Plus Jakarta Sans';border:1.5px solid var(--ligne);background:#fff;color:var(--nuit);border-radius:999px;padding:6px 10px;cursor:pointer}.o-dest{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}.manq{font-style:normal;color:var(--or-f);font-weight:800}
+.lien{background:none;border:0;padding:0;font:700 14px "Plus Jakarta Sans";color:var(--bleu);text-decoration:underline;cursor:pointer;justify-self:start;min-height:32px}
+.ligne-nom{display:grid;grid-template-columns:1fr auto;gap:8px}
+.ligne-nom input{font:700 16px "Plus Jakarta Sans";border:1.5px solid var(--ligne);border-radius:12px;padding:10px 12px;width:100%}
+.photo-mini{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;color:var(--gris);cursor:pointer;position:relative}
+.photo-mini input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.tv-etat{font:700 1.7cqw "Plus Jakarta Sans";color:var(--or)}
+.note{font-size:13px;color:var(--gris);margin:14px 0 0}
+@media(max-width:999px){.wrap{padding:0}h1,.sous,.lbl,.note{display:none!important}.scene{display:block}.qui{max-width:none;border-radius:0;border-width:0 0 1.5px;position:sticky;top:0;z-index:4}.tel{background:none;padding:0;border-radius:0;box-shadow:none}.tel-box{max-width:none}.tel-ecran{border-radius:0;height:calc(100svh - 56.25vw * .62 - 22px - 50px)}.tv-col{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0c111d;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}.tv-box{width:62vw;padding:0;border-radius:6px;box-shadow:none}.tv-box::after{display:none}.tel-col{gap:0}}
+body.solo .wrap{padding:0;max-width:none}.role-j [data-a=quiz-skip]{display:none!important}.qr svg{width:100%;height:auto;display:block}body.solo h1,body.solo .sous,body.solo .lbl,body.solo .note,body.solo .qui{display:none!important}
+body.role-j .scene,body.role-o .scene{display:block}body.role-j .tv-col,body.role-o .tv-col{display:none}
+body.solo .tel-box{max-width:none}body.solo .tel{background:none;padding:0;border-radius:0;box-shadow:none}body.solo .tel-ecran{border-radius:0;height:100dvh}
+body.role-tv{background:#0c111d}body.role-tv .scene{display:block}body.role-tv .tel-col{display:none}body.role-tv .tv-box{padding:0;border-radius:0;background:none;box-shadow:none}body.role-tv .tv-box::after{display:none}
+body.role-tv .tv{width:min(100vw,calc(100dvh*16/9));margin:0 auto;border-radius:0}body.role-tv .wrap{display:grid;place-items:center;min-height:100dvh}
+@media(prefers-reduced-motion:reduce){.ecr,.noms span,.decompte,.parti,.plein .n,.plein h2{animation:none}}
+</style>
+<div class="wrap">
+<h1>Hall d'entrée</h1>
+<p class="sous">Démo : les joueurs arrivent et rejoignent les équipes, l'organisateur valide les équipes, chacun répond au questionnaire, chaque capitaine envoie le nom et la photo de son équipe, puis l'organisateur lance la partie. Passe du téléphone joueur au téléphone organisateur avec les boutons au-dessus du téléphone. Les autres joueurs sont simulés.</p>
+<div class="scene">
+ <div class="tv-col"><p class="lbl">Écran projeté sur la télé</p><div class="tv-box"><div class="tv" id="tv" aria-live="polite"></div></div></div>
+ <div class="tel-col">
+  <div class="qui" role="group" aria-label="Téléphone affiché"><button id="v-j" aria-pressed="true">📱 Joueur</button><button id="v-o" aria-pressed="false">🎛️ Organisateur</button></div>
+  <div class="tel-box"><div class="tel"><div class="tel-ecran" id="ecran">
+   <div class="tel-haut"><div class="et" id="t-et"></div><h3 id="t-nom"></h3></div>
+   <div class="tel-corps" id="t-corps"></div>
+  </div></div></div>
+ </div>
+</div>
+
+</div>
+
+<script src="fb.js"></script>
+<script src="qr.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NB_EQ=4; /* fixé dans la préparation */
+const FONDS=["linear-gradient(135deg,#8A6BE0,#4B338F)","linear-gradient(135deg,#E58A55,#9C4A24)","linear-gradient(135deg,#35B3B0,#1A6866)","linear-gradient(135deg,#D35A8E,#82264F)","linear-gradient(135deg,#7C8BA6,#3E4A63)","linear-gradient(135deg,#B59A5B,#6E5A2A)"];
+const EQ=Array.from({length:NB_EQ},(x,k)=>({nom:null,photo:null,fond:FONDS[k%FONDS.length],chef:null}));
+const J=[];
+const NOMS_AUTO={0:"Les Mésanges",1:"Les Lynx",2:"Les Comètes",3:"Les Corsaires"};
+const PHOTO_AUTO=k=>{const c=["#6D4AFF","#FF8A3D","#1FB5A8","#E85A9B"][k%4];return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="'+c+'"/><g fill="#fff" fill-opacity=".85"><circle cx="34" cy="52" r="13"/><circle cx="60" cy="44" r="15"/><circle cx="86" cy="52" r="13"/><path d="M12 120c0-26 10-44 22-44s22 18 22 44zM36 120c0-30 11-50 24-50s24 20 24 50zM64 120c0-26 10-44 22-44s22 18 22 44z"/></g></svg>');};
+const pret=k=>!!(EQ[k].nom&&EQ[k].photo);
+const ARRIVEES=[["Hugo",1],["Léa",2],["Max",3],["Jules",1],["Malo",2],["Inès",3],["Zoé",1],["Nina",2],["Tom",3],["Sam",1],["Emma",2],["Noé",3],["Paul",0],["Lou",0],["Chloé",0]];
+const QZ=[{q:"Quel âge avez-vous ?",t:"n",u:"ans"},{q:"Combien d'amendes avez-vous déjà payées dans votre vie ?",t:"n"},{q:"Combien de points avez-vous déjà perdus sur votre permis ?",t:"n"},{q:"Êtes-vous abonné à une salle de sport en ce moment ?",t:"on"},{q:"Diriez-vous que vous me fumez à la bagarre ?",t:"on"},{q:"Combien de fois par semaine faites-vous caca ?",t:"n"},{q:"M'avez-vous déjà vu tout nu ?",t:"on",id:"nu"},{q:"Était-ce impressionnant ?",t:"on",si:"nu"}];
+/* phase : "equipes" (on rejoint) → "questionnaire" (équipes validées par l'orga) → lancement */
+const S={vue:"j",phase:"equipes",p:{etape:"prenom",prenom:"",eq:null,quiz:0,rep:{},edit:false},lance:0,dec:null,t0:null,ouvert:{},conf:null};
+const moi=()=>J.find(x=>x.moi);
+const nomEq=k=>EQ[k].nom||"Équipe "+(k+1);
+const photoHTML=(k,cls)=>{const e=EQ[k];return '<span class="pho'+(cls?' '+cls:'')+'" style="background-image:'+(e.photo?'url('+e.photo+')':e.fond)+'">'+(e.photo?'':(k+1))+'</span>';};
+const membres=k=>J.filter(x=>x.eq===k);
+const nbQuiz=()=>J.filter(x=>x.quiz).length;
+const chefDe=k=>chefDeV(k);
+const fixeChef=k=>{const m=membres(k);if(!m.length){EQ[k].chef=null;return;}if(!m.some(x=>x.nom===EQ[k].chef))EQ[k].chef=m[0].nom;};
+
+/* ---------- En ligne ---------- */
+const ROLE=new URLSearchParams(location.search).get("role")||"j";
+document.body.classList.add("solo","role-"+ROLE);S.vue=ROLE==="o"?"o":"j";
+const MOI=(()=>{let m=localStorage.getItem("noel-id");if(!m){m="j"+Math.random().toString(36).slice(2,10);localStorage.setItem("noel-id",m);}return m;})();
+const prenomLocal=localStorage.getItem("noel-prenom");if(prenomLocal){S.p.prenom=prenomLocal;S.p.etape="hall";}
+let OFF=0,GO=null,CHEF={};const nowS=()=>Date.now()+OFF;
+function majLance(){if(!GO){S.lance=0;return;}const el=nowS()-GO;if(el<3000){S.lance=1;S.dec=Math.max(1,3-Math.floor(el/1000));}else{S.lance=2;S.t0=GO+3000;}}
+const chefDeV=k=>{const m=membres(k);if(!m.length)return null;if(CHEF[k]&&m.some(x=>x.nom===CHEF[k]))return CHEF[k];return m.slice().sort((a,b)=>(a.ts||0)-(b.ts||0))[0].nom;};
+function brancher(){
+ FB.ecart(o=>{OFF=o;});
+ FB.ecouter("hall",v=>{v=v||{};S.phase=v.phase||"equipes";GO=v.go||null;majLance();rendre();});
+ FB.ecouter("equipes",v=>{v=v||{};EQ.forEach((e,k)=>{const x=v[k]||{};e.nom=x.nom||null;e.photo=x.photo||null;CHEF[k]=x.chef||null;});rendre();});
+ FB.ecouter("joueurs",v=>{v=v||{};J.length=0;Object.entries(v).forEach(([id,x])=>J.push({id,nom:x.nom,eq:x.eq,quiz:!!x.quiz,ts:x.ts||0,moi:id===MOI}));const m=moi();S.p.eq=m?m.eq:null;rendre();});
+}
+setInterval(()=>{const a=S.lance;majLance();if(a!==S.lance||S.lance===1)rendre();},250);
+const reduire=f=>new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,480/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72));URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);});
+
+/* ---------- Télé ---------- */
+const QR=window.QRsvg?QRsvg(location.origin+location.pathname.replace(/[^/]*$/,"")):"";
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0");};
+function tvHTML(){
+ if(S.lance===1)return '<div class="ecr"><div class="decompte">'+S.dec+'</div></div>';
+ if(S.lance===2){const r=Math.max(0,2400-Math.floor((nowS()-S.t0)/1000));return '<div class="ecr"><div class="mid"><div class="parti">C\'est parti !</div><div class="chrono" id="chr-tv">'+fmt(r)+'</div><p class="txt">Bonne chance à tous.</p></div></div>';}
+ const q=S.phase==="questionnaire";
+ return '<div class="ecr"><div class="mid" style="gap:3cqw"><div class="acc"><div class="qr">'+QR+'<b>Scannez pour jouer</b></div><div class="acc-d"><p class="rejoindre">Bienvenue au</p><div class="big">Le grand jeu de Noël</div><p class="txt">'+(q?'Les équipes sont formées. Répondez au questionnaire sur votre téléphone.':'Scannez le code, entrez votre prénom et rejoignez une équipe.')+'</p><span class="'+(q?'tv-etat':'compte')+'">'+(q?nbQuiz()+' / '+J.length+' questionnaires terminés':J.length+' joueur'+(J.length>1?'s':'')+' dans le hall')+'</span></div></div><div class="colonnes" style="grid-template-columns:repeat('+NB_EQ+',1fr)">'+EQ.map((e,k)=>'<div class="col"><div class="col-h">'+photoHTML(k)+'<b>'+esc(nomEq(k))+'<small>'+membres(k).length+' joueur'+(membres(k).length>1?'s':'')+'</small></b></div><div class="noms">'+membres(k).map(x=>'<span>'+(q&&x.quiz?'✓ ':'')+esc(x.nom)+'</span>').join("")+'</div></div>').join("")+'</div></div></div>';
+}
+
+/* ---------- Téléphone joueur ---------- */
+function head(et,nom){$("t-et").textContent=et;$("t-nom").innerHTML=nom;}
+function joueurHTML(){
+ const P=S.p;
+ if(P.etape==="prenom"){head("","Le grand jeu de Noël");return '<div class="carte"><p>Votre prénom apparaîtra</p><form id="f-prenom" class="champ" style="gap:10px"><label class="champ">Prénom<input id="i-prenom" autocomplete="given-name" maxlength="20" value="'+esc(P.prenom)+'" placeholder="Par exemple Camille"></label><button class="btn or">Continuer</button></form></div>';}
+ if(P.eq==null){head("","Rejoignez une équipe");return '<div class="carte" style="gap:8px">'+EQ.map((e,k)=>{const m=membres(k);return '<button class="choix" data-a="eq" data-k="'+k+'">'+photoHTML(k)+'<span><b>'+esc(nomEq(k))+'</b><small>'+(m.length?m.map(x=>esc(x.nom)+(x.nom===chefDe(k)?' 👑':'')).join(", "):"Personne pour l'instant")+'</small></span><em>'+m.length+'</em></button>';}).join("")+'</div>';}
+ const k=P.eq,m=membres(k),chef=chefDe(k)===P.prenom;
+ if(S.phase==="equipes"){head(chef?"Vous êtes le capitaine 👑":"Votre équipe",esc(nomEq(k)));
+  let h='<div class="carte"><div class="equipe-tete">'+photoHTML(k)+'<div><b>'+esc(nomEq(k))+'</b><small>'+m.length+' joueur'+(m.length>1?'s':'')+'</small></div></div><div class="membres">'+m.map(x=>'<div class="membre">'+esc(x.nom)+(x.moi?' (vous)':'')+(x.nom===chefDe(k)?'<span class="chef">👑 Capitaine</span>':'')+'</div>').join("")+'</div></div>';
+  if(chef)h+=chefCarte(k,m);
+  h+='<div class="carte"><p>En attente des autres joueurs.</p><button class="lien" data-a="quitter">Changer d\'équipe</button></div>';
+  return h;}
+ if(!moi().quiz){const qs=QZ.filter(q=>!q.si||P.rep[q.si]==="oui"),q=qs[P.quiz];head("Questionnaire","Quelques questions sur vous");return '<div class="carte"><div class="barre-q">'+qs.map((x,i)=>'<i class="'+(i<=P.quiz?'f':'')+'"></i>').join("")+'</div><p style="font-weight:800">Question '+(P.quiz+1)+' / '+qs.length+'</p><p class="question">'+esc(q.q)+'</p>'+(q.t==="on"?'<div class="g2"><button class="btn contour" data-a="rep" data-v="oui">Oui</button><button class="btn contour" data-a="rep" data-v="non">Non</button></div>':'<form id="f-quiz" class="champ" style="gap:10px"><input id="i-rep" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Votre réponse" placeholder="'+(q.u?'En '+q.u:'Un nombre')+'"><button class="btn or">Suivant</button></form>')+'<p class="secret">🔒 Vos réponses restent secrètes.</p><button class="lien" data-a="quiz-skip">Test organisateur : passer le questionnaire</button></div>';}
+ head(esc(nomEq(k)),"Prêts ?");
+ return '<div class="carte"><div class="equipe-tete">'+photoHTML(k)+'<div><b>'+esc(nomEq(k))+'</b><small>'+m.length+' joueurs</small></div></div><div class="membres">'+m.map(x=>'<div class="membre">'+esc(x.nom)+(x.moi?' (vous)':'')+'<span class="'+(x.quiz?'':'att')+'">'+(x.quiz?'✓ Prêt':'Questionnaire…')+'</span></div>').join("")+'</div></div>'+(chefDe(k)===P.prenom?chefCarte(k,m):'')+'<div class="carte"><h4>Tout est prêt de votre côté</h4><p>Le chrono démarrera ici dès que l\'organisateur lancera la partie.</p></div>';
+}
+
+function chefCarte(k,m){const P=S.p,manque=[!EQ[k].nom&&"le nom",!EQ[k].photo&&"la photo de groupe"].filter(Boolean);
+ let h='<div class="carte"><h4>Réservé au capitaine</h4>'+(manque.length?'<p class="alerte">À faire avant le début : '+manque.join(" et ")+'.</p>':'<p style="color:var(--vert);font-weight:800">✓ Nom et photo envoyés.</p>');
+ h+=(P.edit?'<div class="ligne-nom"><input id="i-nomeq" maxlength="24" value="'+esc(EQ[k].nom||"")+'" placeholder="Équipe '+(k+1)+'" aria-label="Nom de l\'équipe"><button class="btn or" data-a="nom-ok">OK</button></div>':'<button class="btn contour" data-a="nom-edit">✏️ '+(EQ[k].nom?'Changer le nom':'Choisir le nom de l\'équipe')+'</button>');
+ h+='<label class="btn contour photo-mini" style="justify-content:center">📷 '+(EQ[k].photo?'Changer la photo':'Ajouter une photo de groupe')+'<input type="file" accept="image/*" capture="user" id="i-photo" aria-label="Photo de groupe"></label>';
+ const autres=m.filter(x=>!x.moi);
+ if(autres.length){h+=P.chefSel?'<p style="font-weight:800;margin-top:4px">Qui devient capitaine ?</p>'+autres.map(x=>'<button class="btn contour" data-a="chef-to" data-n="'+esc(x.nom)+'">👑 '+esc(x.nom)+'</button>').join("")+'<button class="lien" data-a="chef-annul">Annuler</button>':'<button class="btn contour" data-a="chef-sel">👑 Désigner un autre capitaine</button>';}
+ return h+'</div>';}
+
+/* ---------- Téléphone organisateur ---------- */
+function orgaHTML(){
+ head("Organisateur","Hall d'entrée");
+ const n=J.length,q=nbQuiz(),pasPrets=EQ.filter((e,k)=>membres(k).length&&!pret(k)).length,vides=EQ.filter((e,k)=>!membres(k).length).length,manque=n-q,quiz=S.phase==="questionnaire";
+ let h='<div class="carte"><div class="chiffres"><div><b>'+n+'</b><small>joueurs</small></div><div><b>'+NB_EQ+'</b><small>équipes</small></div><div><b>'+(quiz?q+' / '+n:'–')+'</b><small>questionnaires</small></div></div></div>';
+ h+='<div class="carte"><h4>Équipes</h4>'+EQ.map((e,k)=>{const m=membres(k),qq=m.filter(x=>x.quiz).length;return '<details class="eq" data-o="'+k+'"'+(S.ouvert[k]?' open':'')+'><summary><div class="eq-l">'+photoHTML(k)+'<span><b>'+esc(nomEq(k))+'</b><small>'+m.length+' joueur'+(m.length>1?'s':'')+(chefDe(k)?' · 👑 '+esc(chefDe(k)):'')+(m.length&&!pret(k)?' · <em class="manq">'+[!EQ[k].nom&&'nom',!EQ[k].photo&&'photo'].filter(Boolean).join(' et ')+' à venir</em>':'')+'</small></span>'+(quiz?'<span class="pastille'+(m.length&&qq===m.length?'':' att')+'">'+qq+' / '+m.length+'</span>':'')+'</div></summary><div class="membres">'+(m.length?m.map(x=>'<div class="membre">'+esc(x.nom)+(x.nom===chefDe(k)?'<span class="chef">👑</span>':'')+(quiz?'<span class="'+(x.quiz?'':'att')+'">'+(x.quiz?'✓':'…')+'</span>':'')+'<span class="o-act">'+(x.nom!==chefDe(k)?'<button class="mini" data-a="o-chef" data-n="'+esc(x.nom)+'" aria-label="Nommer '+esc(x.nom)+' chef">👑 Capitaine</button>':'')+'<button class="mini" data-a="o-mv" data-n="'+esc(x.nom)+'">Déplacer</button></span></div>'+(S.mvSel===x.nom?'<div class="o-dest">'+EQ.map((y,j)=>j===k?'':'<button class="mini" data-a="o-mv-to" data-k="'+j+'">→ '+esc(nomEq(j))+'</button>').join("")+'</div>':'')).join(""):'<p>Personne pour l\'instant.</p>')+'</div></details>';}).join("")+'</div>';
+ if(!quiz){h+='<div class="carte"><h4>Valider les équipes</h4><p>Une fois validées, les équipes sont figées et le questionnaire s\'ouvre sur tous les téléphones.</p>'+(vides?'<p class="alerte">'+vides+' équipe'+(vides>1?'s sont vides':' est vide')+'.</p>':'')+(S.conf==="val"?'<button class="btn rouge" data-a="valider">Confirmer : figer les équipes</button><button class="btn contour" data-a="annul">Annuler</button>':'<button class="btn or" data-a="conf" data-v="val"'+''+'>✓ Valider les équipes</button>')+'</div>';}
+ else{h+='<div class="carte"><h4>Lancer la partie</h4><p>Durée : 40 min, réglée dans la préparation.</p>'+(manque>0?'<p class="alerte">'+manque+' joueur'+(manque>1?'s n\'ont':' n\'a')+' pas fini le questionnaire.</p>':'<p style="color:var(--vert);font-weight:800">✓ Tous les questionnaires sont faits.</p>')+(manque>0?'<button class="btn contour" data-a="quiz-skip-tous">Test organisateur : passer tous les questionnaires</button>':'')+(pasPrets?'<p class="alerte">'+pasPrets+' équipe'+(pasPrets>1?'s n\'ont':' n\'a')+' pas encore envoyé son nom et sa photo de groupe. Tu peux quand même lancer.</p>':'<p style="color:var(--vert);font-weight:800">✓ Noms et photos de groupe reçus.</p>')+(S.conf==="go"?'<button class="btn rouge" data-a="go">Confirmer : lancer maintenant</button><button class="btn contour" data-a="annul">Annuler</button>':'<button class="btn or" data-a="conf" data-v="go"'+(S.lance?' disabled':'')+'>▶ Lancer la partie</button>')+'</div>';}
+ return h;
+}
+
+/* ---------- Rendu ---------- */
+function plein(){if(!S.lance)return '';if(S.lance===1)return '<div class="plein"><div><div class="n">'+S.dec+'</div><p>Le jeu commence…</p></div></div>';const r=Math.max(0,2400-Math.floor((nowS()-S.t0)/1000));return '<div class="plein"><div><h2>C\'est parti !</h2><div class="chr" id="chr-tel">'+fmt(r)+'</div><p>'+(S.vue==="j"?'Énigmes, recherches et quiz vous attendent sur votre téléphone.':'Le chrono tourne pour toutes les équipes.')+'</p><p style="font-size:13px;margin-top:18px">Fin de la démo du hall.</p></div></div>';}
+function rendre(){
+ const tv=$("tv"),nt=tvHTML();if(tv.dataset.h!==nt){tv.innerHTML=nt;tv.dataset.h=nt;}
+ const a=document.activeElement,id=a&&a.id,val=a&&a.value;
+ const c=S.vue==="j"?joueurHTML():orgaHTML();const corps=$("t-corps");if(corps.dataset.h!==c){corps.innerHTML=c;corps.dataset.h=c;if(id&&$(id)&&$(id).tagName==="INPUT"&&$(id).type!=="file"){$(id).value=val;$(id).focus();}}
+ const ec=$("ecran"),old=ec.querySelector(".plein"),pl=plein();if(old)old.remove();if(pl)ec.insertAdjacentHTML("beforeend",pl);
+}
+setInterval(()=>{if(S.lance===2){const r=fmt(Math.max(0,2400-Math.floor((nowS()-S.t0)/1000)));["chr-tv","chr-tel"].forEach(i=>{const e=$(i);if(e)e.textContent=r;});}},1000);
+
+/* ---------- Actions ---------- */
+document.addEventListener("submit",ev=>{ev.preventDefault();const P=S.p;
+ if(ev.target.id==="f-prenom"){const v=$("i-prenom").value.trim();if(!v){$("i-prenom").focus();return;}P.prenom=v;P.etape="hall";localStorage.setItem("noel-prenom",v);$("i-prenom").blur();if(moi())FB.maj("joueurs/"+MOI,{nom:v});rendre();}
+ if(ev.target.id==="f-quiz"){const v=$("i-rep").value.trim();if(!/^\d+$/.test(v)){$("i-rep").focus();return;}repondre(v);}
+});
+function repondre(v){const P=S.p,qs=QZ.filter(q=>!q.si||P.rep[q.si]==="oui"),q=qs[P.quiz];P.rep[q.id||P.quiz]=v;const qs2=QZ.filter(x=>!x.si||P.rep[x.si]==="oui");P.quiz++;FB.maj("joueurs/"+MOI,{rep:P.rep,quiz:P.quiz>=qs2.length});rendre();}
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b)return;
+ const a=b.dataset.a,P=S.p;if(!a)return;
+ if(a==="eq"){const k=+b.dataset.k;const m=moi();if(!m)FB.ecrire("joueurs/"+MOI,{nom:P.prenom,eq:k,quiz:false,ts:FB.heure()});else FB.maj("joueurs/"+MOI,{eq:k,ts:FB.heure()});}
+ else if(a==="quitter"){FB.effacer("joueurs/"+MOI);P.edit=false;}
+ else if(a==="nom-edit"){P.edit=true;rendre();const i=$("i-nomeq");if(i)i.focus();return;}
+ else if(a==="nom-ok"){const v=($("i-nomeq").value||"").trim();FB.ecrire("equipes/"+P.eq+"/nom",v||null);P.edit=false;}
+ else if(a==="rep"){repondre(b.dataset.v);return;}
+ else if(a==="quiz-skip"){FB.maj("joueurs/"+MOI,{quiz:true});}
+ else if(a==="quiz-skip-tous"){const u={};J.forEach(x=>u[x.id+"/quiz"]=true);FB.maj("joueurs",u);}
+ else if(a==="chef-sel"){P.chefSel=true;}
+ else if(a==="chef-annul"){P.chefSel=false;}
+ else if(a==="chef-to"){FB.ecrire("equipes/"+P.eq+"/chef",b.dataset.n);P.chefSel=false;P.edit=false;}
+ else if(a==="o-chef"){const x=J.find(y=>y.nom===b.dataset.n);FB.ecrire("equipes/"+x.eq+"/chef",x.nom);S.mvSel=null;}
+ else if(a==="o-mv"){S.mvSel=S.mvSel===b.dataset.n?null:b.dataset.n;}
+ else if(a==="o-mv-to"){const x=J.find(y=>y.nom===S.mvSel);FB.maj("joueurs/"+x.id,{eq:+b.dataset.k,ts:FB.heure()});S.mvSel=null;}
+ else if(a==="conf"){S.conf=b.dataset.v;}
+ else if(a==="annul"){S.conf=null;}
+ else if(a==="valider"){S.conf=null;FB.maj("hall",{phase:"questionnaire"});}
+ else if(a==="go"){S.conf=null;FB.maj("hall",{go:FB.heure()}).then(()=>FB.lire("hall/go")).then(go=>{const t0=go+3000,l=40/8,u={phase:"jeu"};const mo=Array.from({length:8},(x,i)=>Math.round((i*l+1+Math.random()*Math.max(1,l-3))*10)/10);EQ.forEach((e,k)=>{if(membres(k).length)u["jeu/"+k]={t0,moments:mo,ajout:0,fin:false,liste:Array(20).fill("")};});setTimeout(()=>FB.maj("",u),3200);});}
+ rendre();
+});
+document.addEventListener("change",ev=>{
+ if(ev.target.id==="i-photo"&&ev.target.files[0]){reduire(ev.target.files[0]).then(d=>FB.ecrire("equipes/"+S.p.eq+"/photo",d));}
+});
+document.addEventListener("toggle",ev=>{const o=ev.target.dataset&&ev.target.dataset.o;if(o!=null)S.ouvert[o]=ev.target.open;},true);
+if(window.FB)brancher();else addEventListener("fb-pret",brancher);
+rendre();
+}
+</script>

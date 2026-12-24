@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La révélation</title>
+<meta name="claude:search" content="Démo de la révélation d'un grand jeu de Noël en équipes : un écran télé et la télécommande de l'organisateur sur téléphone. On suit la période en autonomie, on note les épreuves faites ensemble sur le canapé, puis on dévoile les réponses du quiz et les points épreuve par épreuve jusqu'aux champions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--nuit:#1F2A44;--nuit2:#151d31;--creme:#FFF8EE;--sable:#F1E9DA;--or:#FFC531;--or-f:#D99A00;--gris:#5B6478;--ligne:#E6DAC3;--sapin:#1E7A4E;--houx:#C7362A;--menthe:#2BD18A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--creme);color:var(--nuit);font:600 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 16px 32px}
+h1{font:800 clamp(28px,4vw,40px)/1.05 "Bricolage Grotesque",sans-serif;margin:0 0 4px;letter-spacing:-.02em}
+.sous{margin:0 0 12px;color:var(--gris)}
+.reglage{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;font-size:14px;color:var(--gris)}
+.reglage button{border:1.5px solid var(--ligne);background:#fff;border-radius:10px;padding:6px 12px;font-weight:800;cursor:pointer}
+.reglage button[aria-pressed=true]{background:var(--nuit);color:#fff;border-color:var(--nuit)}
+.bascule{display:none;gap:6px;background:#fff;border:1.5px solid var(--ligne);border-radius:14px;padding:4px;margin-bottom:14px}
+.bascule button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:800;background:none;cursor:pointer}
+.bascule button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:28px;align-items:start}
+.lbl{font-weight:800;font-size:14px;color:var(--gris);margin:0 0 8px}
+.tv-box{background:#0c111d;border-radius:18px;padding:14px 14px 22px;position:relative}
+.tv{container-type:inline-size;aspect-ratio:16/9;background:radial-gradient(120% 90% at 50% 0%,#2b3a5e,var(--nuit) 55%,var(--nuit2));color:#fff;border-radius:6px;overflow:hidden;position:relative;display:grid}
+.ecr{display:grid;align-content:center;align-self:stretch;justify-items:center;gap:2cqw;padding:3cqw 4cqw;text-align:center;animation:in .4s ease-out}
+@keyframes in{from{opacity:0;transform:scale(.98)}}
+.tv .etq{font:800 1.6cqw "Plus Jakarta Sans";color:var(--or);margin:0}
+.tv h2{font:800 5cqw/1.05 "Bricolage Grotesque";margin:0;letter-spacing:-.02em}
+.tv .txt{font-size:2.1cqw;font-weight:700;opacity:.9;max-width:62ch;margin:0}
+.tv .big{font:800 8cqw/1 "Bricolage Grotesque"}
+.eqs{display:grid;gap:1.6cqw;width:100%}
+.eq{border-radius:1.4cqw;padding:1.6cqw 1cqw;background:#ffffff14;display:grid;justify-items:center;gap:.5cqw}
+.eq .ic{font-size:4.4cqw;line-height:1}
+.eq b{font:800 1.9cqw "Bricolage Grotesque"}
+.eq .v{font:800 3.4cqw "Bricolage Grotesque";color:var(--or)}
+.eq small{font-size:1.4cqw;opacity:.85}
+.eq.win{background:var(--or);color:var(--nuit)}.eq.win .v{color:var(--nuit)}
+.prog{width:100%;height:1cqw;border-radius:9px;background:#ffffff22;overflow:hidden}.prog i{display:block;height:100%;background:var(--or)}
+.video{width:70%;aspect-ratio:16/9;border-radius:1.4cqw;background:linear-gradient(160deg,#4b5d86,#26314d);display:grid;place-items:center;position:relative}
+.video .play{font-size:7cqw}
+.video .cap{position:absolute;left:3%;top:5%;font:800 1.8cqw "Bricolage Grotesque";background:#0007;padding:.4cqw 1.2cqw;border-radius:9px}
+.video .barre{position:absolute;left:3%;right:3%;bottom:6%;height:.7cqw;background:#fff3;border-radius:9px;overflow:hidden}.video .barre i{display:block;height:100%;background:var(--or);width:0}
+.video .tps{position:absolute;right:3%;bottom:9%;font:800 1.6cqw "Plus Jakarta Sans";opacity:.85}
+.video.joue{background:linear-gradient(160deg,#6a5a8e,#2b3a5e 60%,#1d6a5a);background-size:200% 200%;animation:joue 3s linear infinite alternate}@keyframes joue{to{background-position:100% 100%}}
+.video .muet{position:absolute;right:3%;top:5%;font-size:2.4cqw}
+.vrai{font:800 3cqw "Bricolage Grotesque";background:var(--menthe);color:var(--nuit);padding:.5cqw 2.4cqw;border-radius:99px}
+.sq4{display:grid;gap:1.4cqw;width:100%;align-self:stretch}
+.sq{background:#ffffff12;border-radius:1.4cqw;padding:1.2cqw 1.6cqw;display:grid;gap:.5cqw;align-content:start;text-align:left}
+.sq-h{display:flex;align-items:center;gap:.8cqw;font:800 2cqw "Bricolage Grotesque"}
+.sq-h .ic{font-size:2.6cqw}
+.sq-h .tot{margin-left:auto;font-size:4cqw;color:var(--or);font-variant-numeric:tabular-nums}
+.sq-r{display:flex;justify-content:space-between;font-size:1.45cqw;font-weight:700;opacity:.9;border-top:1px solid #ffffff1a;padding-top:.3cqw}
+.sq-r b{font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:.4cqw}.pips i{flex:1;height:.5cqw;border-radius:9px;background:#ffffff22}.pips i.f{background:var(--or)}
+.sq-r{font-size:1.9cqw}.sq-r.neuf{animation:surgit .6s ease-out;color:var(--or);opacity:1}
+@keyframes surgit{from{opacity:0;transform:translateY(-.6cqw)}}
+.rg{font:800 1.5cqw "Plus Jakarta Sans";border-radius:99px;padding:.2cqw .9cqw;background:#ffffff26;color:#fff}
+.sq.champ{outline:.4cqw solid var(--or);background:#ffffff22}
+.sq.champ .rg{background:var(--or);color:var(--nuit)}
+#confetti{position:absolute;inset:0;pointer-events:none}
+/* téléphone */
+.tel{width:370px;max-width:100%;background:#0c111d;border-radius:44px;padding:12px;margin:0 auto}
+.ecran{background:var(--creme);border-radius:34px;overflow:hidden;height:720px;display:flex;flex-direction:column}
+.tel-h{background:var(--nuit);color:#fff;padding:18px 18px 12px}
+.tel-h small{display:block;color:var(--or);font-weight:800;font-size:12px}
+.tel-h b{font:800 22px "Bricolage Grotesque"}
+.pas{display:flex;gap:4px;margin-top:10px}.pas i{flex:1;height:4px;border-radius:9px;background:#ffffff33}.pas i.f{background:var(--or)}
+.corps{flex:1;overflow:auto;padding:14px;display:grid;gap:12px;align-content:start}
+.carte{background:#fff;border:1.5px solid var(--ligne);border-radius:16px;padding:14px;display:grid;gap:10px}
+.carte h4{margin:0;font:800 17px "Bricolage Grotesque"}
+.carte p{margin:0;font-size:14px;color:var(--gris)}
+.ln{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.ln .nm{display:flex;gap:6px;align-items:center;font-weight:800}
+.st{display:flex;align-items:center;gap:6px}
+.st button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ligne);background:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.st output{min-width:2.2ch;text-align:center;font:800 18px "Bricolage Grotesque"}
+.mini{font-size:12px;color:var(--gris)}
+.btn{border:0;border-radius:14px;padding:13px 14px;font-weight:800;font-size:15px;background:var(--or);color:var(--nuit);cursor:pointer;box-shadow:0 3px 0 var(--or-f);width:100%}
+.btn.clair{background:#fff;border:1.5px solid var(--ligne);box-shadow:0 2px 0 var(--ligne)}
+.btn.nuit{background:var(--nuit);color:#fff;box-shadow:0 3px 0 #0d1424}
+.btn[disabled]{opacity:.4;cursor:default}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ordre{display:grid;gap:6px}
+.ordre button{border:1.5px solid var(--ligne);background:#fff;border-radius:12px;padding:10px;font-weight:800;text-align:left;cursor:pointer;display:flex;justify-content:space-between}
+.ordre button.ok{background:var(--sable)}
+.bas{padding:12px 14px 16px;display:flex;gap:8px;border-top:1.5px solid var(--ligne);background:#fff}
+.bas .btn{flex:1}
+.bas .ret{flex:none;width:52px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--nuit);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:9}
+/* écran étroit : la télé et le téléphone restent côte à côte, réduits ensemble */
+.zone{position:relative}
+.zone.petit .scene{width:900px;transform-origin:top left;grid-template-columns:minmax(0,1fr) 270px;gap:12px}
+.zone.petit .tel{width:270px;padding:8px;border-radius:30px}.zone.petit .ecran{height:520px;border-radius:24px}.zone.petit .lbl{font-size:12px;margin-bottom:4px}.zone.petit .tv-box{padding:8px 8px 12px;border-radius:12px}
+@media(max-width:899px){.wrap{padding:10px 8px 20px}h1{font-size:24px}.sous{font-size:13px;margin-bottom:6px}.reglage{font-size:12px;margin-bottom:8px}.reglage button{padding:4px 9px}}
+
+.agr{display:block;margin:0 0 10px;font:800 14px "Plus Jakarta Sans";background:var(--nuit);color:#fff;border:0;border-radius:99px;padding:9px 16px;cursor:pointer}
+#grand{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#grand.ouvert{display:block}
+#grand .tvg{position:absolute;left:50%;top:50%;width:min(100vw,calc((100vh - 70px)*16/9));transform:translate(-50%,calc(-50% - 30px))}
+#grand .tvg .tv{border-radius:0}
+#grand .barre{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;background:#0c111d}
+#grand .barre .btn{width:auto;padding:10px 16px;font-size:14px;margin:0}
+@media(orientation:portrait){#grand .tvg{width:min(calc(100vh - 150px),calc(100vw*16/9));transform:translate(-50%,calc(-50% - 60px)) rotate(90deg)}}
+.integre h1,.integre .sous{display:none}
+body.role-o .wrap,body.role-tv .wrap{padding:0;max-width:none}body.role-o h1,body.role-o .sous,body.role-o .agr,body.role-o .lbl,body.role-tv h1,body.role-tv .sous,body.role-tv .agr,body.role-tv .lbl,body.role-tv .col-tel{display:none!important}
+body.role-o .zone,body.role-tv .zone{height:auto!important}body.role-o .scene,body.role-tv .scene{transform:none!important;width:auto!important;display:block!important}
+body.role-o .col-tv{background:#0c111d;padding:8px}body.role-o .tv-box{padding:0;max-width:400px;margin:0 auto;border-radius:6px}body.role-o .tv-box::after{display:none}
+body.role-o .tel{width:auto!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}body.role-o .ecran{height:calc(100dvh - min(56vw,225px) - 16px)!important;border-radius:0!important}
+body.role-tv{background:#0c111d}body.role-tv .tv-box{padding:0;background:none;border-radius:0}body.role-tv .tv-box::after{display:none}body.role-tv .tv{width:min(100vw,calc(100vh*16/9));margin:0 auto;border-radius:0}body.role-tv .wrap{min-height:100vh;display:grid;place-items:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="grand"><div class="tvg" id="tvg"></div><div class="barre" id="barre"></div></div>
+<div class="wrap">
+<h1>La révélation</h1>
+
+
+<button class="agr" data-a="grand">⛶ Voir la télé en grand</button>
+<div class="zone" id="zone"><div class="scene" id="scene">
+<div class="col-tv"><p class="lbl">Écran de la télé</p><div class="tv-box" id="tvbox" data-a="grand" style="cursor:zoom-in"><div class="tv" id="tv"></div></div></div>
+<div class="col-tel"><p class="lbl">Ton téléphone</p><div class="tel"><div class="ecran"><div class="tel-h"><small id="t-et"></small><b id="t-nom"></b><div class="pas" id="t-pas"></div></div><div class="corps" id="corps"></div><div class="bas" id="bas"></div></div></div></div>
+</div>
+</div></div>
+<script src="fb.js"></script>
+<script>
+/* ============ RÉGLAGES DE LA SOIRÉE (à adapter) ============ */
+const CONFIG={
+  duree:40,               /* minutes de la période en autonomie */
+  pin:"2512",             /* code de l'organisateur sur chaque téléphone */
+  equipes:[["Les Renards","🦊"],["Les Lynx","🐈"],["Les Comètes","☄️"],["Les Corsaires","🏴‍☠️"]],
+  quizFenetre:4,          /* minutes pour faire un quiz après qu'il est tombé */
+  quizMinutes:[7,18,29,40,50], /* moments où tombent les 5 quiz (± 2 min tirées au hasard, les mêmes sur tous les téléphones) */
+  /* Énigmes : codes à 4 chiffres (à remplacer par les vrais) */
+  /* Énigmes : le téléphone n'affiche que le numéro, le titre et le champ du code. Les autres réglages (rdv, fils, livres, morse) sont gardés de côté. */
+  enigmes:[
+    {id:"fragments",acc:"Un rendez-vous vous attend au village.",titre:"Fragments",ic:"🧩",rdv:"Sous le banc, à côté de la fontaine du village.",apres:"Éparpillez les morceaux avant de partir, pour ne pas donner la solution à l'équipe suivante.",code:"3146"},
+    {id:"superpose",acc:"Un rendez-vous vous attend sur la terrasse.",titre:"Superposé",ic:"🎞️",rdv:"Sur la table de la terrasse, sous le pot de fleurs.",code:"8051"},
+    {id:"biblio",acc:"Des livres et quelques nombres.",titre:"Bibliothèque",ic:"📚",code:"5892",livres:[["Titre du livre 1",[[66,12,7,2],[57,23,1,1],[43,8,9,2],[110,21,1,4]]],["Titre du livre 2",[[132,15,7,4],[154,7,7,1],[132,8,1,6],[76,17,7,4]]],["Titre du livre 3",[[238,30,7,6],[37,22,5,1],[216,3,7,5],[220,13,2,6]]],["Titre du livre 4",[[22,11,4,6],[30,16,11,5],[238,7,10,7],[91,14,3,2]]]]},
+    {id:"fils",acc:"Une épreuve à faire seul, au grenier.",titre:"Sur mesure",ic:"🧵",rdv:"Au grenier, dans la malle à côté de la fenêtre.",seul:true,code:"6385",fils:[["#D32F2F","rouge"],["#1565C0","bleu"],["#FBC02D","jaune"],["#2E7D32","vert"]]},
+    {id:"morse",acc:"Ouvrez grand les yeux et les oreilles.",titre:"Message codé",ic:"📡",code:"4729",morse:[["v","QUATRE"],["a","SEPT"],["v","DEUX"],["a","NEUF"]]}
+  ],
+  /* Recherches */
+  recherches:[
+    {id:"carte",titre:"La carte",ic:"🗺️",codes:["5127","3846","6290","4415","8073"]},
+    {id:"flou",titre:"Net et précis",ic:"🔍",cons:"Retrouve cet endroit et son objet à mesure que la photo se défloute.",minutes:8,photo:["#5E8C9A","🛋️"],code:"2718"},
+    {id:"indices",titre:"L'objet caché",ic:"🕵️",cons:"Retrouve l'objet caché. Un nouvel indice tombe chaque minute.",indices:["L'objet est à l'intérieur.","Il est au rez-de-chaussée.","Dans une pièce qui donne sur le jardin.","Près de quelque chose qui chauffe.","Sous un coussin."],code:"9024"},
+    {id:"flash",titre:"La photo flash",ic:"📸",cons:"Retrouve cet endroit et l'objet qui s'y cache.",photo:["#8FA37A","🚪"],code:"1637"},
+    {id:"piece",titre:"Cinq codes",ic:"🔢",cons:"Cinq objets numérotés sont cachés dans la salle de bain d'en haut. Entre le code de chacun, dans l'ordre que tu veux.",codes:["4182","7395","2650","8817","3304"]}
+  ],
+  /* Préparation pour le rassemblement */
+  /* Doublage : 3 vidéos par équipe, passées sans le son */
+  doublage:{"Les Renards":["La scène du restaurant","Le pique-nique","La réunion de famille"],"Les Lynx":["La dispute dans la voiture","Le premier rendez-vous","Le match de foot"],"Les Comètes":["La demande en mariage","Le cours de cuisine","La tempête en mer"],"Les Corsaires":["Le duel au soleil","La séance chez le dentiste","Le concert"]},
+  /* Quiz marrant : les réponses ne sont données qu'à la révélation */
+  sondage:[{q:"Combien est-ce que je pèse ? (en kg)",t:"dec",rep:78.4,tol:0.5},{q:"Quel est l'âge total de tous les participants ?",t:"n",rep:412,tol:1},{q:"Quelle équipe a payé le plus d'amendes au total ?",t:"eq",rep:["Les Lynx"]},{q:"Quelle est l'équipe qui a déjà perdu le plus de points sur son permis ?",t:"eq",rep:["Les Comètes"]},{q:"Combien de participants sont abonnés à une salle de sport en ce moment ?",t:"n",rep:5},{q:"Quelle équipe a le plus fait caca cette semaine ?",t:"eq",rep:["Les Corsaires"]},{q:"Combien d'entre vous pensent me fumer à la bagarre ?",t:"n",rep:7},{q:"Notez mon style sur 10",t:"n",rep:11},{q:"Combien de participants m'ont déjà vu tout nu ?",t:"n",rep:4},{q:"Parmi eux, combien ont trouvé ça impressionnant ?",t:"n",rep:4}]
+};
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TOUTES=[];
+/* Ce que les téléphones des équipes renvoient à la fin de l'autonomie (exemples).
+   en / re : nombre réussi et temps pour tout réussir, pénalités comprises (en minutes ; null si pas fini).
+   qz : bonnes réponses aux 4 quiz notés sur le téléphone et temps de réponse total (en secondes). */
+const AUTO=[];
+const MOTS=["Chaussette","Pistache","Moustache","Ventouse","Raclette","Galipette","Cornichon","Saperlipopette","Bigoudi","Tartiflette","Grumeau","Papouille","Zigouigoui","Chouquette","Patapouf","Barbapapa","Ratatouille","Gloubiboulga","Turlututu","Pouet"];
+const VOTES=[],TEMPS_DEGU=[];
+const SONDAGE=CONFIG.sondage.map(s=>({q:s.q,t:s.t==="eq"?"eq":"n",rep:s.t==="eq"?0:s.rep,r:[]}));
+const S={lec:null,n:0,deguT0:null,i:0,rire:{},liste:{},lecteurs:{},dVote:false,votes:{},degu:{},deguT:{},sq:0,sqv:0,rv:0,dec:0,quizFait:0,plus:0,dCour:0,dScene:0};
+const EQ=()=>TOUTES.slice(0,S.n);
+const ROLE=new URLSearchParams(location.search).get("role")||"o";document.body.classList.add("role-"+ROLE);
+let OFF=0;const now=()=>Date.now()+OFF;
+/* Lecteur vidéo simulé : une vidéo à la fois, pilotée depuis la télécommande. */
+const V={id:null,dur:0,pos:0,joue:false,t:0};
+const vidPos=()=>V.joue?Math.min(V.dur,V.pos+(now()-V.t)/1000):V.pos;
+const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function vidTV(id,cap,muet){const a=V.id===id,p=a?vidPos():0,fin=a&&p>=V.dur;return '<div class="video'+(a&&V.joue?' joue':'')+'">'+(cap?'<span class="cap">'+cap+'</span>':'')+(muet?'<span class="muet">🔇</span>':'')+'<span class="play">'+(a&&V.joue?'':fin?'✓':a?'⏸':'▶')+'</span>'+(a?'<span class="tps" id="vtps">'+mmss(p)+' / '+mmss(V.dur)+'</span><div class="barre"><i id="vbar" style="width:'+(100*p/V.dur)+'%"></i></div>':'')+'</div>';}
+function vidBtns(id,dur){const a=V.id===id,fin=a&&vidPos()>=V.dur;return '<div class="g2">'+(a&&V.joue?'<button class="btn" data-a="v-pause">⏸ Pause</button>':'<button class="btn" data-a="v-play" data-k="'+id+'|'+dur+'">'+(fin?'↺ Revoir':a?'▶ Reprendre':'▶ Lancer la vidéo')+'</button>')+(a&&!fin?'<button class="btn clair" data-a="v-debut" data-k="'+id+'|'+dur+'">↺ Depuis le début</button>':'')+'</div>';}
+setInterval(()=>{if(!V.joue)return;const p=vidPos();if(p>=V.dur){V.pos=V.dur;V.joue=false;rendre();return;}const b=document.getElementById("vbar"),t=document.getElementById("vtps");if(b)b.style.width=(100*p/V.dur)+"%";if(t)t.textContent=mmss(p)+" / "+mmss(V.dur);},250);
+const ETAPES=[["auto","Pendant l'autonomie","Suivi des équipes"],["rire","Ensemble · 1 / 4","Essayez de ne pas rire"],["liste","Ensemble · 2 / 4","La liste maudite"],["doubl","Ensemble · 3 / 4","Le doublage"],["degu","Ensemble · 4 / 4","La dégustation"],["sond","Révélation · 1 / 2","Le quiz"],["pts","Révélation · 2 / 2","Les points"]];
+
+/* ---------- classements ----------
+   Chaque épreuve donne un classement. 1re équipe : 100 points, dernière : 20, régulier entre les deux. Les ex aequo ont les mêmes points. */
+const NOMS=[];
+const lect=k=>S.lecteurs[k]||{eq:(k+1)%S.n,p:k%2}; /* par défaut : un joueur de l'équipe suivante lit la liste de l'équipe k */
+const nomLect=k=>{const x=lect(k);return NOMS[x.eq][x.p]+" "+EQ()[x.eq][1];};
+const DV=[[],[],[]];
+const votesV=(v,k)=>val(S.votes,v+"-"+k,DV[v][k]||0);
+const totVotes=k=>[0,1,2].reduce((a,v)=>a+votesV(v,k),0);
+const listeLue=j=>EQ().findIndex((e,k)=>lect(k).eq===j); /* la liste lue par un joueur de l'équipe j */
+function gagnantsSondage(s){const r=s.r.slice(0,S.n);if(s.t==="eq")return r.map((v,k)=>v===s.rep?k:-1).filter(k=>k>=0);const d=r.map(v=>v==null?Infinity:Math.abs(v-s.rep)),m=Math.min(...d);return d.map((x,k)=>x===m?k:-1).filter(k=>k>=0);}
+const nbGagnes=k=>SONDAGE.filter(s=>gagnantsSondage(s).includes(k)).length;
+const mm=m=>Math.floor(m)+":"+String(Math.round((m%1)*60)).padStart(2,"0");
+const ms=sec=>mm(sec/60);
+const serie=v=>v[1]!=null?[0,v[1]]:[1,-v[0]];
+const serieAff=v=>v[1]!=null?"en "+mm(v[1]):v[0]+" / 5";
+const val=(o,k,d)=>o[k]==null?d:o[k];
+const mots=j=>{const k=listeLue(j);return k<0?0:val(S.liste,k,(LISTE0[k]||0));};
+/* Temps (en minutes) mis par chaque équipe pour chaque énigme et chaque recherche ; null = pas trouvée. Exemples. */
+const EN_T=[];
+const RE_T=[];
+const RIRE0=[],LISTE0=[],DEGU0=[];
+const arr5=x=>Math.round(x/5)*5;
+const PTS_RAW={
+ en:k=>EN_T[k].reduce((a,t,i)=>{if(t==null)return a;const m=Math.min(...EQ().map((e,x)=>EN_T[x][i]).filter(v=>v!=null));return a+20*m/t;},0),
+ re:k=>RE_T[k].reduce((a,t,i)=>{if(t==null)return a;const m=Math.min(...EQ().map((e,x)=>RE_T[x][i]).filter(v=>v!=null));return a+20*m/t;},0),
+ qz:k=>{const b=x=>AUTO[x].qz[0]+nbGagnes(x),bm=Math.max(...EQ().map((e,x)=>b(x))),tm=Math.min(...EQ().map((e,x)=>AUTO[x].qz[1]));return 80*b(k)/bm+20*tm/AUTO[k].qz[1];},
+ rire:k=>{const r=x=>val(S.rire,x,(RIRE0[x]||0))/EQ()[x][2],m=Math.min(...EQ().map((e,x)=>r(x)));return Math.max(20,100*(m+.25)/(r(k)+.25));},
+ liste:k=>{const m=Math.max(1,...EQ().map((e,x)=>mots(x)));return 100*mots(k)/m;},
+ doubl:k=>{const m=Math.max(1,...EQ().map((e,x)=>totVotes(x)));return 100*totVotes(k)/m;},
+ degu:k=>{const g=x=>val(S.degu,x,(DEGU0[x]||0)),t=x=>val(S.deguT,x,(TEMPS_DEGU[x]||600)),gm=Math.max(1,...EQ().map((e,x)=>g(x))),tm=Math.min(...EQ().map((e,x)=>t(x)));return 80*g(k)/gm+20*tm/t(k);}};
+/* La 1re équipe de chaque épreuve marque 100 ; les autres, proportionnellement à leur score (arrondi à l'entier). */
+const ptsNorm=c=>k=>{const raw=EQ().map((e,x)=>PTS_RAW[c](x)),m=Math.max(...raw);return m<=0?0:raw[k]>=m-1e-9?100:Math.min(99,Math.round(100*raw[k]/m));};
+const nbT=a=>a.filter(v=>v!=null).length;
+const BAREME=[
+ ["Énigmes",ptsNorm("en"),k=>nbT(EN_T[k])+" / 5 trouvées"],
+ ["Recherche",ptsNorm("re"),k=>nbT(RE_T[k])+" / 5 trouvées"],
+ ["Quiz",ptsNorm("qz"),k=>(AUTO[k].qz[0]+nbGagnes(k))+" bonnes en "+ms(AUTO[k].qz[1])],
+ ["Essayez de ne pas rire",ptsNorm("rire"),k=>{const r=val(S.rire,k,(RIRE0[k]||0));return r+" rire"+(r>1?"s":"")+" pour "+EQ()[k][2];}],
+ ["La liste maudite",ptsNorm("liste"),k=>mots(k)>=20?"tout lu":"craqué au mot "+mots(k)],
+ ["Le doublage",ptsNorm("doubl"),k=>{const v=totVotes(k);return v+" vote"+(v>1?"s":"");}],
+ ["La dégustation",ptsNorm("degu"),k=>val(S.degu,k,(DEGU0[k]||0))+" / 15 en "+ms(val(S.deguT,k,(TEMPS_DEGU[k]||600)))]];
+const ptsEp=(j,k)=>BAREME[j][1](k);
+const CODES=["en","re","qz","rire","liste","doubl","degu"];
+function rangEp(j,k){const f=PTS_RAW[CODES[j]],p=f(k);return 1+EQ().filter((e,x)=>f(x)>p+1e-9).length;}
+const totalJusqua=(k,n)=>BAREME.slice(0,n).reduce((a,b,j)=>a+ptsEp(j,k),0);
+const ordreFinal=()=>EQ().map((e,k)=>k).sort((a,b)=>totalJusqua(b,7)-totalJusqua(a,7));
+const rang=k=>{const t=totalJusqua(k,7);return 1+EQ().filter((e,j)=>totalJusqua(j,7)>t).length;};
+const ord=r=>r===1?"1er":r+"e";
+const nomEq=k=>EQ()[k][1]+" "+EQ()[k][0];
+
+/* ---------- télé ---------- */
+const cols=()=>S.n<=3?S.n:S.n===4?4:3;
+function tv(){const e=ETAPES[S.i][0],E=EQ();
+  if(e==="auto"){return '<div class="ecr"><p class="etq">Le grand jeu de Noël</p><div class="big">'+(S.fin?"Terminé !":"Jeu en cours")+'</div>'+(S.fin?'<p class="txt">Tout le monde sur le canapé !</p>':'')+'</div>';}
+  if(e==="rire")return '<div class="ecr"><p class="etq">Tous sur le canapé</p><h2>Essayez de ne pas rire</h2>'+vidTV("rire","",false)+'</div>';
+  if(e==="liste"){const L=S.lec;if(L){const fin=L.c!=null||L.i>=20;
+    if(L.i===-2)return '<div class="ecr"><p class="etq">La liste maudite</p><h2>La liste de '+esc(nomEq(L.k))+'</h2><div class="big">🤔</div><p class="txt">Qui va la lire ?</p></div>';
+    if(L.i===-1)return '<div class="ecr"><p class="etq">La liste maudite</p><h2>'+esc(nomLect(L.k))+' lit la liste de '+esc(nomEq(L.k))+'</h2><div class="big">😶</div><p class="txt">'+esc(NOMS[lect(L.k).eq][lect(L.k).p])+' se met face à tout le monde. Prêt ?</p></div>';
+    return '<div class="ecr"><p class="etq">'+esc(nomLect(L.k))+' lit la liste de '+esc(nomEq(L.k))+'</p>'+(fin?'<div class="big">'+(L.c!=null?'😂':'😐')+'</div><h2>'+(L.c!=null?'Craqué au mot '+(L.c+1)+' !':'Tout lu sans rire !')+'</h2>':'<p class="txt">Mot '+(L.i+1)+' / 20</p><div class="big" style="font-size:9cqw">'+esc(MOTS[(L.i+L.k*3)%20])+'</div>')+'</div>';}
+    return '<div class="ecr"><p class="etq">Tous sur le canapé</p><h2>La liste maudite</h2><div class="eqs" style="grid-template-columns:repeat('+cols()+',1fr)">'+E.map((q,k)=>'<div class="eq"><span class="ic">'+q[1]+'</span><b>La liste de '+esc(q[0])+'</b>'+(S.liste[k]!=null?'<small>lue par '+esc(nomLect(k))+'</small>':'<small>à lire</small>')+'</div>').join("")+'</div></div>';}
+  if(e==="doubl"){const fini=S.dScene>=3,v=S.dScene+1;
+    if(fini)return '<div class="ecr"><p class="etq">Tous sur le canapé</p><h2>Le doublage</h2><div class="big">🎬</div></div>';
+    if(S.dVote)return '<div class="ecr"><p class="etq">Le doublage · vidéo '+v+' / 3</p><h2>À vous de voter !</h2><div class="big">🗳️</div><p class="txt">Votez sur vos téléphones</p></div>';
+    return '<div class="ecr"><p class="etq">Tous sur le canapé</p><h2>Le doublage · vidéo '+v+' / 3</h2>'+vidTV("d"+S.dScene+"-"+S.dCour,esc(nomEq(S.dCour))+' · vidéo '+v,true)+'</div>';}
+  if(e==="degu")return '<div class="ecr"><p class="etq">Tous sur le canapé</p><h2>La dégustation</h2><div class="big">🥄</div></div>';
+  if(e==="sond"){const s=SONDAGE[Math.min(S.sq,SONDAGE.length-1)],g=S.sqv>=2?gagnantsSondage(s):[];
+    if(S.sq>=SONDAGE.length)return '<div class="ecr"><p class="etq">Révélation</p><h2>Fin du quiz</h2></div>';
+    return '<div class="ecr"><p class="etq">Le quiz · question '+(S.sq+1)+' / '+SONDAGE.length+'</p><h2 style="font-size:4cqw">'+esc(s.q)+'</h2>'+(S.sqv>=1?'<div class="eqs" style="grid-template-columns:repeat('+cols()+',1fr)">'+E.map((q,k)=>'<div class="eq'+(g.includes(k)?' win':'')+'"><span class="ic">'+q[1]+'</span><b>'+esc(q[0])+'</b><span class="v">'+esc(s.t==="eq"?(E[s.r[k]]?E[s.r[k]][1]:"–"):(s.r[k]==null?"–":s.r[k]))+'</span></div>').join("")+'</div>':'<p class="txt">Les réponses des équipes arrivent…</p>')+(S.sqv>=2?'<span class="vrai">Réponse : '+esc(s.t==="eq"?nomEq(s.rep%S.n):s.rep)+'</span>':'')+'</div>';}
+  if(e==="pts"){const fini=S.rv>BAREME.length,j=S.rv-1,E=EQ();
+    if(fini&&S.dec>0)return '<div class="ecr"><div class="big" style="font-size:22cqw">'+S.dec+'</div></div>';
+    if(fini){const o=ordreFinal(),ch=o.filter(k=>rang(k)===1);return '<div class="ecr"><p class="etq">Total des points</p><h2 style="font-size:4.4cqw">🏆 '+ch.map(k=>esc(nomEq(k))).join(" et ")+' !</h2><div class="eqs" style="grid-template-columns:repeat('+cols()+',1fr)">'+o.map(k=>'<div class="eq'+(rang(k)===1?' win':'')+'"><span class="ic">'+E[k][1]+'</span><b>'+esc(E[k][0])+'</b><span class="v">'+totalJusqua(k,7)+'</span><small>points</small></div>').join("")+'</div><canvas id="confetti"></canvas></div>';}
+    if(!S.rv)return '<div class="ecr"><p class="etq">Révélation</p><h2>Les points</h2><div class="big">🎁</div></div>';
+    return '<div class="ecr"><p class="etq">Épreuve '+S.rv+' / 7</p><h2>'+esc(BAREME[j][0])+'</h2><div class="eqs" style="grid-template-columns:repeat('+cols()+',1fr)">'+E.map((q,k)=>'<div class="eq"><span class="ic">'+q[1]+'</span><b>'+esc(q[0])+'</b><span class="v">'+ptsEp(j,k)+'</span><small>points</small></div>').join("")+'</div></div>';}
+  return '';}
+
+/* ---------- téléphone ---------- */
+function stepper(id,v,max){return '<span class="st"><button data-a="moins" data-k="'+id+'" aria-label="Moins">−</button><output>'+v+'</output><button data-a="plus" data-k="'+id+'" aria-label="Plus">+</button></span>';}
+function tel(){const e=ETAPES[S.i][0],E=EQ();let h="",bouton="Étape suivante",off=false;
+  if(e==="auto"){h='<div class="carte"><h4>Jeu en cours</h4><p>La télé affiche seulement « Jeu en cours ». Le suivi détaillé est dans la démo organisateur.</p></div><div class="carte"><h4>Quiz</h4><p>'+S.quizFait+' quiz tombé'+(S.quizFait>1?'s':'')+' sur 5. Les autres tombent tout seuls.</p><div class="g2"><button class="btn clair" data-a="quiz"'+(S.quizFait>=5?' disabled':'')+'>⚡ Faire tomber un quiz</button><button class="btn clair" data-a="plus5">+5 min</button></div></div><div class="carte"><h4>Fin de la période</h4><p>Les téléphones affichent « Tout le monde sur le canapé ».</p><button class="btn nuit" data-a="fin"'+(S.fin?' disabled':'')+'>'+(S.fin?"✓ Période terminée":"Terminer maintenant")+'</button></div>';off=!S.fin;bouton="Passer aux épreuves ensemble";}
+  if(e==="rire")h='<div class="carte"><h4>La vidéo</h4><p>Lance la vidéo sur la télé quand tout le monde est prêt.</p>'+vidBtns("rire",45)+'</div><div class="carte"><h4>Nombre de rires</h4><p>Comptez les rires de chaque équipe pendant la vidéo. Le moins de rires gagne, rapporté au nombre de joueurs.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+' <span class="mini">('+q[2]+' joueurs)</span></span>'+stepper("rire:"+k,val(S.rire,k,(RIRE0[k]||0)))+'</div>').join("")+'</div>';
+  if(e==="liste"){const L=S.lec;if(L){const fin=L.c!=null||L.i>=20;
+      if(L.i===-2)h='<div class="carte"><h4>Qui lit la liste de '+esc(nomEq(L.k))+' ?</h4><p>Choisis le joueur. La première équipe à avoir fini sa liste a désigné qui lit la sienne.</p>'+E.map((q,x)=>x===L.k?'':'<div class="ln"><span class="nm">'+q[1]+'</span><span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">'+NOMS[x].slice(0,q[2]).map((nm,p)=>'<button class="btn clair" style="width:auto;padding:6px 10px;margin:0" data-a="lec-j" data-k="'+x+':'+p+'">'+esc(nm)+'</button>').join("")+'</span></div>').join("")+'<button class="btn clair" data-a="lec-x">Annuler</button></div>';
+      else h='<div class="carte"><h4>'+esc(nomLect(L.k))+' lit la liste de '+E[L.k][1]+'</h4>'+(L.i<0?'<p>Le lecteur se place face à tout le monde. Rien ne s\'affiche avant que tu lances.</p><button class="btn" data-a="lec-mot">Afficher le premier mot</button><button class="btn clair" data-a="lec-x">Annuler</button>':fin?'<p>'+(L.c!=null?'Craqué au mot '+(L.c+1)+'.':'Tout lu sans rire.')+'</p><button class="btn" data-a="lec-x">Revenir aux listes</button>':'<p>Mot '+(L.i+1)+' / 20 à l\'écran : '+esc(MOTS[(L.i+L.k*3)%20])+'</p><button class="btn" data-a="lec-mot">Mot suivant</button><button class="btn clair" data-a="lec-craque">😂 Il a craqué</button>')+'</div>';off=true;}
+    else h='<div class="carte"><h4>Lancer la lecture</h4><p>Pour chaque liste, tu choisis le joueur qui lit, puis tu lances. Les mots s\'affichent un par un sur la télé, et tu notes quand il craque. C\'est l\'équipe du lecteur qui est classée.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">Liste '+q[1]+(S.liste[k]!=null?' <span class="mini">'+esc(nomLect(k))+' · '+(S.liste[k]>=20?'tout lu':S.liste[k]+' lus')+'</span>':'')+'</span><button class="btn clair" style="width:auto;padding:8px 12px" data-a="lec" data-k="'+k+'">'+(S.liste[k]!=null?'Relire':'▶ Lire')+'</button></div>').join("")+'</div>';}
+  if(e==="doubl"){const fini=S.dScene>=3,v=S.dScene+1;
+    if(fini)h='<div class="carte"><h4>Les 3 vidéos sont passées</h4><p>Votes reçus au total :</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span><b>'+totVotes(k)+'</b></div>').join("")+'</div>';
+    else if(S.dVote)h='<div class="carte"><h4>Vote · vidéo '+v+' sur 3</h4><p>Chaque joueur vote sur son téléphone pour l\'équipe la plus drôle, sauf la sienne. Les votes restent cachés.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span>'+stepper("votes:"+S.dScene+"-"+k,votesV(S.dScene,k))+'</div>').join("")+'<button class="btn" data-a="dsuiv">'+(v<3?'Clore le vote, vidéo suivante':'Clore le dernier vote')+'</button></div>';
+    else h='<div class="carte"><h4>Vidéo '+v+' sur 3 · '+esc(nomEq(S.dCour))+'</h4><p>Chaque équipe double cette vidéo à son tour. Le vote s\'ouvre ensuite.</p>'+vidBtns("d"+S.dScene+"-"+S.dCour,20)+'<button class="btn clair" data-a="dsuiv">'+(S.dCour<S.n-1?'Équipe suivante':'🗳️ Ouvrir le vote')+'</button></div>';
+    off=!fini;}
+  if(e==="degu")h='<div class="carte"><h4>Ingrédients trouvés (sur 15)</h4><p>3 préparations de 5 ingrédients. Les équipes répondent sur leur téléphone, le temps est noté tout seul.</p>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+' <span class="mini">'+ms(val(S.deguT,k,(TEMPS_DEGU[k]||600)))+'</span></span>'+stepper("degu:"+k,val(S.degu,k,(DEGU0[k]||0)))+'</div>').join("")+'</div>';
+  if(e==="sond"){const s=SONDAGE[S.sq];h='<div class="carte"><h4>'+(S.sq<SONDAGE.length?'Question '+(S.sq+1)+' / '+SONDAGE.length:'Quiz terminé')+'</h4>'+(s?'<p>'+esc(s.q)+'</p><p class="mini">Réponse calculée à partir du questionnaire du hall : '+esc(s.t==="eq"?nomEq(s.rep%S.n):s.rep)+'. L\'équipe la plus proche compte une bonne réponse de plus au Quiz.</p>':'')+'</div>';
+    bouton=S.sq>=SONDAGE.length?"Passer aux points":S.sqv===0?"Montrer les réponses des équipes":S.sqv===1?"Dévoiler la bonne réponse":"Question suivante";}
+  if(e==="pts"){const n=S.rv;h='<div class="carte"><h4>Les points, épreuve par épreuve</h4><p>La télé montre les points de chaque épreuve, un par un, sans les additionner. Le total n\'apparaît qu\'à la fin.</p>'+BAREME.map((b,j)=>'<div class="ln"><span>'+(j<n?"✓ ":"")+esc(b[0])+'</span></div>').join("")+'</div>'+(n>=1&&n<=7?'<div class="carte"><h4>'+esc(BAREME[n-1][0])+' · points</h4>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' <span class="mini">'+esc(BAREME[n-1][2](k))+'</span></span><b>+'+ptsEp(n-1,k)+'</b></div>').join("")+'</div>':'')+'<div class="carte"><h4>Total (caché sur la télé jusqu\'à la fin)</h4>'+E.map((q,k)=>'<div class="ln"><span class="nm">'+q[1]+' '+esc(q[0])+'</span><b>'+totalJusqua(k,Math.min(n,7))+'</b></div>').join("")+'</div>';bouton=n<BAREME.length?"Dévoiler : "+BAREME[n][0]:n===BAREME.length?"🏆 Dévoiler le total":"Fin de la révélation";off=n>BAREME.length;}
+  $("t-et").textContent=ETAPES[S.i][1];$("t-nom").textContent=ETAPES[S.i][2];$("t-pas").innerHTML=ETAPES.map((x,j)=>'<i class="'+(j<=S.i?'f':'')+'"></i>').join("");
+  $("corps").innerHTML=h;$("bas").innerHTML='<button class="btn clair ret" data-a="prec" aria-label="Étape précédente"'+(S.i===0?' disabled':'')+'>◀</button><button class="btn" data-a="suiv"'+(off?' disabled':'')+'>'+esc(bouton)+'</button>';}
+function etatJoueurs(){try{const E=EQ(),s=SONDAGE[Math.min(S.sq,SONDAGE.length-1)];const J=({keys:KEYS,e:ETAPES[S.i][0],fin:S.fin,eqs:E.map(q=>[q[0],q[1]]),lec:S.lec?{k:S.lec.k,i:S.lec.i,c:S.lec.c,eq:lect(S.lec.k).eq,p:lect(S.lec.k).p,nom:NOMS[lect(S.lec.k).eq][lect(S.lec.k).p]}:null,dScene:S.dScene,dVote:S.dVote,dCour:S.dCour,sq:S.sq,sqv:S.sqv,nbSq:SONDAGE.length,q:s.q,qt:s.t,rv:S.rv,champ:S.rv>BAREME.length?ordreFinal().filter(k=>rang(k)===1):null,ts:now()});if(ROLE==="o")FB.ecrire("rev",JSON.parse(JSON.stringify({S,V,j:J})));}catch(e){console.error(e)}}
+S.fin=true;
+function rendre(){$("tv").innerHTML=tv();tel();if($("confetti"))confettis();etatJoueurs();if(S.grand){const t=$("tv");if(t.parentNode!==$("tvg"))$("tvg").appendChild(t);$("grand").classList.add("ouvert");$("barre").innerHTML=[...$("corps").querySelectorAll('[data-a="v-play"],[data-a="v-pause"],[data-a="dsuiv"],[data-a="lec-mot"],[data-a="lec-craque"],[data-a="lec-x"]')].map(b=>b.outerHTML).join("")+$("bas").innerHTML+'<button class="btn clair" data-a="petit">✕ Réduire</button>';}else{const t=$("tv");if(t.parentNode!==$("tvbox"))$("tvbox").appendChild(t);$("grand").classList.remove("ouvert");}}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400);}
+function confettis(){const c=$("confetti"),x=c.getContext("2d"),W=c.width=c.clientWidth,H=c.height=c.clientHeight,P=Array.from({length:90},()=>({x:Math.random()*W,y:-Math.random()*H,v:1+Math.random()*2.5,c:["#FFC531","#2BD18A","#C7362A","#fff"][Math.floor(Math.random()*4)],s:3+Math.random()*4}));let t=0;const f=()=>{if(!c.isConnected||t++>400)return;x.clearRect(0,0,W,H);P.forEach(p=>{p.y+=p.v;if(p.y>H)p.y=-10;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s*1.6);});requestAnimationFrame(f);};f();}
+document.addEventListener("click",ev=>{if(ROLE==="tv")return;const b=ev.target.closest("[data-a],[data-vue]");if(!b)return;
+  const a=b.dataset.a,k=b.dataset.k;
+  if(a==="n"){S.n=+k;S.lec=null;S.i=0;S.sq=0;S.sqv=0;S.rv=0;S.fin=false;S.rire={};S.liste={};S.votes={};S.degu={};S.deguT={};S.dCour=0;S.dScene=0;}
+  if(a==="quiz"){S.quizFait++;toast("⚡ Quiz tombé sur tous les téléphones");}
+  if(a==="plus5"){S.plus++;toast("+5 minutes pour tout le monde");}
+  if(a==="fin")S.fin=true;
+  if(a==="plus"||a==="moins"){const [g,j]=k.split(":"),O=S[g],max=g==="rire"?20:g==="liste"?20:g==="votes"?10:15,def=g==="liste"?(LISTE0[+j]||0):g==="rire"?(RIRE0[+j]||0):g==="degu"?(DEGU0[+j]||0):g==="votes"?DV[+j.split("-")[0]][+j.split("-")[1]]:0,v=(O[j]==null?def:O[j])+(a==="plus"?1:-1);O[j]=Math.max(0,Math.min(max,v));}
+  if(a==="lec")S.lec={k:+k,i:-2,c:null};
+  if(a==="lec-j"){const [x,p]=k.split(":");S.lecteurs[S.lec.k]={eq:+x,p:+p};S.lec.i=-1;}
+  if(a==="lec-mot"){S.lec.i++;if(S.lec.i>=20)S.liste[S.lec.k]=20;}
+  if(a==="lec-craque"){S.lec.c=S.lec.i;S.liste[S.lec.k]=S.lec.i;}
+  if(a==="lec-x")S.lec=null;
+  if(a==="v-play"){const [id,d]=k.split("|");if(V.id!==id||V.pos>=V.dur){V.id=id;V.dur=+d;V.pos=0;}V.t=now();V.joue=true;}
+  if(a==="v-pause"){V.pos=vidPos();V.joue=false;}
+  if(a==="v-debut"){const [id,d]=k.split("|");V.id=id;V.dur=+d;V.pos=0;V.t=now();V.joue=true;}
+  if(a==="grand")S.grand=true;
+  if(a==="petit")S.grand=false;
+  if(a==="dsuiv"||a==="suiv"||a==="prec"){V.id=null;V.joue=false;V.pos=0;}
+  if(a==="dsuiv"){if(S.dVote){S.dVote=false;S.dCour=0;S.dScene++;}else if(S.dCour<S.n-1)S.dCour++;else S.dVote=true;}
+  if(a==="prec"&&S.i>0){S.i--;}
+  if(a==="suiv"){const e=ETAPES[S.i][0];
+    if(e==="sond"&&S.sq<SONDAGE.length){if(S.sqv<2)S.sqv++;else{S.sq++;S.sqv=0;}}
+    else if(e==="pts"){if(S.rv<BAREME.length)S.rv++;else if(S.rv===BAREME.length&&!S.dec){S.rv++;S.dec=3;const t=setInterval(()=>{S.dec--;if(S.dec<=0)clearInterval(t);rendre();},1000);}}
+    else if(S.i<ETAPES.length-1){S.i++;if(ETAPES[S.i][0]==="degu"&&!S.deguT0)S.deguT0=now();}}
+  rendre();});
+
+/* ---------- Données en direct ---------- */
+const EMO=["🟣","🟠","🟢","🩷","🔵","🟡","🟤","⚪"],ENI=["fragments","superpose","biblio","fils","morse"],REC=["carte","flou","indices","flash","piece"];
+const DEGU_L=[["Cannelle","Gingembre","Orange","Miel","Muscade"],["Citron","Menthe","Concombre","Basilic","Poivre"],["Chocolat","Piment","Banane","Café","Sel"]];
+const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+let D={jeu:{},equipes:{},joueurs:{},votes:{},degu:{},prep:null},KEYS=[];
+function majDonnees(){const jeu=D.jeu||{},eqs=D.equipes||{},jo=Object.values(D.joueurs||{});
+  KEYS=Object.keys(jeu).filter(k=>jeu[k]).map(Number).sort((a,b)=>a-b);
+  if(!KEYS.length)KEYS=[...new Set(jo.map(j=>j.eq))].filter(k=>k!=null).sort((a,b)=>a-b);
+  const idx={};KEYS.forEach((k,i)=>idx[k]=i);
+  const L=D.prep&&D.prep.degu?D.prep.degu:DEGU_L;
+  TOUTES.length=0;NOMS.length=0;AUTO.length=0;EN_T.length=0;RE_T.length=0;
+  KEYS.forEach((k,i)=>{const e=eqs[k]||{},m=jo.filter(j=>j.eq===k),g=jeu[k]||{},ep=g.ep||{},qz=Object.entries(g.quiz||{});
+    TOUTES.push([e.nom||("Équipe "+(k+1)),EMO[k%EMO.length],Math.max(1,m.length)]);NOMS.push(m.map(j=>j.nom||"?"));
+    const T=qz.filter(([id,q])=>q&&q.fait&&id!=="w0"&&id!=="w4").map(x=>x[1]);
+    AUTO.push({qz:[T.reduce((a,q)=>a+(q.score||0),0),Math.max(1,T.reduce((a,q)=>a+(q.duree||0),0)/1000)]});
+    EN_T.push(ENI.map(id=>ep[id]&&ep[id].ok&&ep[id].t?ep[id].t/60000:null));RE_T.push(REC.map(id=>ep[id]&&ep[id].ok&&ep[id].t?ep[id].t/60000:null));
+    const rep=[].concat((g.quiz&&g.quiz.w0&&g.quiz.w0.reps)||[],[],[],[],[],[]).slice(0,5);while(rep.length<5)rep.push(null);
+    const rep2=((g.quiz&&g.quiz.w4&&g.quiz.w4.reps)||[]).slice(0,5);while(rep2.length<5)rep2.push(null);
+    rep.concat(rep2).forEach((v,s)=>{if(!SONDAGE[s])return;if(v==null){SONDAGE[s].r[i]=null;return;}if(SONDAGE[s].t==="eq"){const x=KEYS.findIndex(kk=>norm((eqs[kk]||{}).nom||("Équipe "+(kk+1)))===norm(v));SONDAGE[s].r[i]=x<0?null:x;}else{const n=parseFloat(String(v).replace(",","."));SONDAGE[s].r[i]=isNaN(n)?null:n;}});
+    [0,1,2].forEach(v=>{DV[v][i]=Object.values((D.votes||{})[v]||{}).filter(x=>x===k).length;});
+    const dg=(D.degu||{})[k]||{};let n=0,tm=0;Object.entries(dg).forEach(([p,x])=>{if(!x)return;const ok=(L[+p]||[]).map(norm);(x.r||[]).forEach(w=>{const z=norm(w);if(z&&ok.some(o=>o&&(z.includes(o)||o.includes(z))))n++;});tm=Math.max(tm,x.t||0);});
+    DEGU0[i]=n;TEMPS_DEGU[i]=tm&&S.deguT0?Math.max(1,(tm-S.deguT0)/1000):600;});
+  /* vraies réponses du quiz calculées depuis le questionnaire du hall */
+  const somme=(q,k)=>jo.filter(j=>k==null||j.eq===k).reduce((a,j)=>a+(parseFloat((j.rep||{})[q])||0),0),oui=q=>jo.filter(j=>(j.rep||{})[q]==="oui").length;
+  const maxEq=q=>{let b=0,bv=-1;KEYS.forEach((k,i)=>{const v=somme(q,k);if(v>bv){bv=v;b=i;}});return b;};
+  if(jo.some(j=>j.rep)){const C=CONFIG.sondage;const set=(s,v)=>{if(SONDAGE[s])SONDAGE[s].rep=v;};
+    set(1,somme(0));set(2,maxEq(1));set(3,maxEq(2));set(4,oui(3));set(5,maxEq(5));set(6,oui(4));set(8,oui("nu"));set(9,oui(7));}
+  if(S.n!==TOUTES.length)S.n=TOUTES.length;}
+function brancher(){FB.ecart(o=>{OFF=o;});
+  const suivre=(p,cle)=>FB.ecouter(p,v=>{D[cle]=v||{};if(cle==="jeu"&&Array.isArray(v)){const o={};v.forEach((x,i)=>{if(x)o[i]=x;});D.jeu=o;}majDonnees();rendre();});
+  suivre("jeu","jeu");suivre("equipes","equipes");suivre("joueurs","joueurs");suivre("revVotes","votes");suivre("degu","degu");suivre("prep","prep");
+  if(ROLE==="tv")FB.ecouter("rev",r=>{if(!r)return;Object.keys(S).forEach(k=>{if(typeof S[k]==="object"&&S[k]&&!Array.isArray(S[k]))S[k]={};});Object.assign(S,r.S||{});["rire","liste","lecteurs","votes","degu","deguT"].forEach(k=>{if(!S[k])S[k]={};});Object.assign(V,r.V||{id:null,joue:false});majDonnees();rendre();});
+  else FB.lire("rev").then(r=>{if(r&&r.S){Object.assign(S,r.S);["rire","liste","lecteurs","votes","degu","deguT"].forEach(k=>{if(!S[k])S[k]={};});}if(r&&r.V)Object.assign(V,r.V);majDonnees();rendre();});}
+if(window.FB)brancher();else addEventListener("fb-pret",brancher);
+rendre();
+function ajuste(){if(ROLE!=="o"&&ROLE!=="demo"){}if(ROLE==="o"||ROLE==="tv")return;const z=$("zone"),sc=$("scene"),w=z.clientWidth;if(w<1180){z.classList.add("petit");const k=w/900;sc.style.transform="scale("+k+")";z.style.height=sc.offsetHeight*k+"px";}else{z.classList.remove("petit");sc.style.transform="";z.style.height="";}}
+addEventListener("resize",ajuste);ajuste();new ResizeObserver(ajuste).observe($("scene"));
+}
+</script>
+</body>
+</html>
