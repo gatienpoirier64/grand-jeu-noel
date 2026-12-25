@@ -448,7 +448,7 @@ function lecteurDbl(j){const v=DBLV()[j];G.dbl=G.dbl||{};const z=document.create
     A=new Audio();A.preload="auto";A.setAttribute("playsinline","");A.src=src;const a=A;
     a.addEventListener("playing",()=>{if(A===a){try{V.currentTime=Math.max(0,a.currentTime);}catch(e){}}},{once:true});
     a.play().catch(()=>{if(A===a)toast("Touchez encore ▶ Écouter");});V.play().catch(()=>{});}
-  function garder(){if(!blob)return;if(blob.size>8e6){alert("Enregistrement trop long.");return;}etat="envoi";peint();const r=new FileReader();
+  function garder(){if(!blob)return;if(blob.size<2000){alert("L'enregistrement est vide : le micro n'a rien capté. Touchez Recommencer.");return;}if(blob.size>8e6){alert("Enregistrement trop long.");return;}etat="envoi";peint();const r=new FileReader();
     r.onload=()=>FB.ecrire("voix/"+MON_EQ+"_"+j,{d:r.result,m:blob.type,t:Date.now(),par:localStorage.getItem("noel-prenom")||""}).then(()=>{G.dbl=G.dbl||{};G.dbl[j]=Date.now();VOIX=r.result;sauver();etat="pret";peint();}).catch(()=>{alert("L'envoi a échoué. Réessayez.");etat="fait";peint();});
     r.readAsDataURL(blob);}
   let VOIX=null;if(G.dbl&&G.dbl[j])FB.lire("voix/"+MON_EQ+"_"+j).then(x=>{if(x&&x.d)VOIX=x.d;});
