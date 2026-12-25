@@ -110,7 +110,7 @@ const CONFIG={
     {id:"flou",titre:"Net et précis",ic:"🔍",cons:"Retrouve cet endroit et son objet à mesure que la photo se défloute.",minutes:8,photo:["#5E8C9A","🛋️"],code:"2718"},
     {id:"indices",titre:"L'objet caché",ic:"🕵️",cons:"Retrouve l'objet caché. Un nouvel indice tombe chaque minute.",indices:["L'objet est à l'intérieur.","Il est au rez-de-chaussée.","Dans une pièce qui donne sur le jardin.","Près de quelque chose qui chauffe.","Sous un coussin."],code:"9024"},
     {id:"flash",titre:"La photo flash",ic:"📸",cons:"Retrouve cet endroit et l'objet qui s'y cache.",photo:["#8FA37A","🚪"],code:"1637"},
-    {id:"piece",titre:"Cinq codes",ic:"🔢",cons:"Cinq objets numérotés sont cachés dans la salle de bain d'en haut. Entre le code de chacun, dans l'ordre que tu veux.",codes:["4182","7395","2650","8817","3304"]}
+    {id:"piece",titre:"Cinq codes",ic:"🔢",cons:"Cinq objets numérotés sont cachés dans la mezzanine. Entre le code de chacun, dans l'ordre que tu veux.",codes:["4182","7395","2650","8817","3304"]}
   ],
   /* Préparation pour le rassemblement */
   /* Doublage : 3 vidéos par équipe, passées sans le son */
@@ -136,7 +136,7 @@ function neuf(){const C=JSON.parse(JSON.stringify(CONFIG));return {
   flou:{photo:"",minutes:8,code:"2718"},
   indices:{liste:C.recherches[2].indices.slice(),code:"9024"},
   flash:{photo:"",code:"1637"},
-  piece:{lieu:"La salle de bain d'en haut",codes:C.recherches[4].codes.slice()},
+  piece:{lieu:"La mezzanine",codes:C.recherches[4].codes.slice()},
   sondage:C.sondage.map(s=>({q:s.q,t:s.t==="eq"?"eq":"n",rep:s.t==="eq"?s.rep[0]:String(s.rep)})),
   doublage:[0,1,2].map(j=>({titre:"Vidéo "+(j+1),fichier:""})),
   rire:"",

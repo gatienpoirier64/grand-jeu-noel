@@ -221,7 +221,7 @@ const CONFIG={
     {id:"flou",titre:"Net et précis",ic:"🔍",cons:"Retrouve cet endroit et son objet à mesure que la photo se défloute.",minutes:8,photo:["#5E8C9A","🛋️"],code:"2718"},
     {id:"indices",titre:"L'objet caché",ic:"🕵️",cons:"Retrouve l'objet caché. Un nouvel indice tombe chaque minute.",indices:["L'objet est à l'intérieur.","Il est au rez-de-chaussée.","Dans une pièce qui donne sur le jardin.","Près de quelque chose qui chauffe.","Sous un coussin."],code:"9024"},
     {id:"flash",titre:"La photo flash",ic:"📸",cons:"Retrouve cet endroit et l'objet qui s'y cache.",photo:["#8FA37A","🚪"],code:"1637"},
-    {id:"piece",titre:"Cinq codes",ic:"🔢",cons:"Cinq objets numérotés sont cachés dans la salle de bain d'en haut. Entre le code de chacun, dans l'ordre que tu veux.",codes:["4182","7395","2650","8817","3304"]}
+    {id:"piece",titre:"Cinq codes",ic:"🔢",cons:"Cinq objets numérotés sont cachés dans la mezzanine. Entre le code de chacun, dans l'ordre que tu veux.",codes:["4182","7395","2650","8817","3304"]}
   ],
   /* Préparation pour le rassemblement */
   /* Doublage : 3 vidéos par équipe, passées sans le son */
@@ -270,7 +270,7 @@ function appliquerPrep(P){if(!P)return;try{window.PREP_DBL=P.doublage||null;cons
   if(P.flou){if(P.flou.code)RC("flou").code=String(P.flou.code);if(P.flou.minutes)RC("flou").minutes=+P.flou.minutes;}
   if(P.indices){if(P.indices.code)RC("indices").code=String(P.indices.code);if(P.indices.liste)RC("indices").indices=P.indices.liste;}
   if(P.flash&&P.flash.code)RC("flash").code=String(P.flash.code);
-  if(P.piece){if(P.piece.codes)RC("piece").codes=P.piece.codes.map(String);}
+  if(P.piece){if(P.piece.codes)RC("piece").codes=P.piece.codes.map(String);const lu=String(P.piece.lieu||"").trim();if(lu)RC("piece").cons="Cinq objets numérotés sont cachés dans "+lu.charAt(0).toLowerCase()+lu.slice(1)+". Entre le code de chacun, dans l'ordre que tu veux.";}
   if(P.sondage)P.sondage.forEach((x,i)=>{const t=C.sondage[i];if(!t||!x)return;if(x.q&&x.q!=="Notez mon style sur 10"&&x.q!=="Quelle note moyenne sur 10 les participants donnent-ils à mon style ?")t.q=x.q;if(x.t==="eq"&&t.t!=="eq"){t.t="eq";if(!Array.isArray(t.rep))t.rep=[];}else if(x.t==="n"&&t.t==="eq"){t.t="n";t.rep=0;t.tol=0;}});
  }catch(e){console.error(e);}}
 const AUDIO={};
