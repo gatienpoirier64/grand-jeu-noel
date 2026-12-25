@@ -189,7 +189,7 @@ const ETAPES=[["auto","Pendant l'autonomie","Suivi des équipes"],["degu","Ensem
 /* ---------- classements ----------
    Chaque épreuve donne un classement. 1re équipe : 100 points, dernière : 20, régulier entre les deux. Les ex aequo ont les mêmes points. */
 const NOMS=[];
-const lect=k=>{const n=S.n||1,c=S.lecteurs[k];if(c&&(c.p===-1||NOMS[c.eq]&&NOMS[c.eq][c.p]!=null))return c;{const g=(D.jeu||{})[KEYS[k]]||{},L=g.lecteur;if(L&&L.id){const eq=KEYS.indexOf(+L.eq),p=eq>=0?(NOMS[eq]||[]).indexOf(L.nom):-1;if(p>=0)return {eq,p};}}let eq=(k+1)%n;for(let t=0;t<n&&!(NOMS[eq]&&NOMS[eq].length);t++)eq=(eq+1)%n;const nb=(NOMS[eq]||[]).length;return {eq,p:nb>1?k%nb:0};};
+const lect=k=>{const n=S.n||1,c=S.lecteurs[k];if(c&&(c.p===-1||NOMS[c.eq]&&NOMS[c.eq][c.p]!=null))return c;{const g=(D.jeu||{})[KEYS[k]]||{},L=g.lecteur;if(L&&L.id){const eq=KEYS.indexOf(+L.eq),p=eq>=0?(NOMS[eq]||[]).indexOf(((D.joueurs||{})[L.id]||{}).nom||L.nom):-1;if(p>=0)return {eq,p};}}let eq=(k+1)%n;for(let t=0;t<n&&!(NOMS[eq]&&NOMS[eq].length);t++)eq=(eq+1)%n;const nb=(NOMS[eq]||[]).length;return {eq,p:nb>1?k%nb:0};};
 const anonLect=k=>lect(k).p===-1;
 const titreLect=k=>anonLect(k)?"La liste de "+nomEq(k):nomLect(k)+" lit la liste de "+nomEq(k);
 const prenomLect=k=>{const x=lect(k);if(x.p===-1)return "";return (NOMS[x.eq]||[])[x.p]||"Un joueur";};
@@ -200,6 +200,7 @@ const DV=[[],[],[]];
 const votesV=(v,k)=>val(S.votes,v+"-"+k,DV[v][k]||0);
 const totVotes=k=>[0,1,2].reduce((a,v)=>a+votesV(v,k),0);
 const listeLue=j=>EQ().findIndex((e,k)=>lect(k).eq===j); /* la liste lue par un joueur de l'équipe j */
+const aliasEq=(eqs,kk,z)=>[(eqs[kk]||{}).nom||("Équipe "+(kk+1))].concat((eqs[kk]||{}).alias||[]).some(n=>norm(n)===z);
 function gagnantsSondage(s){const r=s.r.slice(0,S.n);if(s.t==="eq")return r.map((v,k)=>v===s.rep?k:-1).filter(k=>k>=0);const d=r.map(v=>v==null?Infinity:Math.abs(v-s.rep)),m=Math.min(...d);if(m===Infinity)return [];return d.map((x,k)=>x===m?k:-1).filter(k=>k>=0);}
 const nbGagnes=k=>SONDAGE.filter(s=>gagnantsSondage(s).includes(k)).length;
 const mm=m=>Math.floor(m)+":"+String(Math.round((m%1)*60)).padStart(2,"0");
@@ -398,14 +399,14 @@ function majDonnees(){const jeu=D.jeu||{},eqs=D.equipes||{},jo=Object.values(D.j
     EN_T.push(ENI.map(id=>ep[id]&&ep[id].ok&&ep[id].t?ep[id].t/60000:null));RE_T.push(REC.map(id=>ep[id]&&ep[id].ok&&ep[id].t?ep[id].t/60000:null));
     const rep=[].concat((g.quiz&&g.quiz.w0&&g.quiz.w0.reps)||[],[],[],[],[],[]).slice(0,5);while(rep.length<5)rep.push(null);
     const w4=(g.quiz&&g.quiz.w4)||{},rep2=[null,null,null,null,null];[].concat(w4.reps||[]).forEach((v,j)=>{const ix=w4.qs&&w4.qs[j]!=null?w4.qs[j]-5:[0,1,3,4][j];if(ix>=0&&ix<5)rep2[ix]=v;});
-    rep.concat(rep2).forEach((v,s)=>{if(!SONDAGE[s])return;if(v==null){SONDAGE[s].r[i]=null;return;}if(SONDAGE[s].t==="eq"){const x=KEYS.findIndex(kk=>norm((eqs[kk]||{}).nom||("Équipe "+(kk+1)))===norm(v));SONDAGE[s].r[i]=x<0?null:x;}else{const n=parseFloat(String(v).replace(",","."));SONDAGE[s].r[i]=isNaN(n)?null:n;}});
+    rep.concat(rep2).forEach((v,s)=>{if(!SONDAGE[s])return;if(v==null){SONDAGE[s].r[i]=null;return;}if(SONDAGE[s].t==="eq"){const x=KEYS.findIndex(kk=>aliasEq(eqs,kk,norm(v)));SONDAGE[s].r[i]=x<0?null:x;}else{const n=parseFloat(String(v).replace(",","."));SONDAGE[s].r[i]=isNaN(n)?null:n;}});
     [0,1,2].forEach(v=>{DV[v][i]=Object.values((D.votes||{})[v]||{}).filter(x=>x===k).length;});
     const dp=(D.deguP||{})[k]||{},TOP=S.degTop||{};let n=0,tm=0,tps=0;Object.entries(dp).forEach(([p,pp])=>{if(!pp)return;const vus=new Set();let der=0;Object.values(pp).filter(Boolean).sort((a,b)=>(a.t||0)-(b.t||0)).forEach(x=>{if(x.ok===true){const z=norm(x.r);if(z&&!vus.has(z)&&vus.size<5){vus.add(z);n++;der=Math.max(der,x.t||0);}}});if(der){const t0=TOP[p]||S.deguT0||der;tps+=Math.max(1,(der-t0)/1000);tm=1;}});
     DEGU0[i]=n;TEMPS_DEGU[i]=tm?tps:600*3;});
   /* vraies réponses du quiz calculées depuis le questionnaire du hall */
   const somme=(q,k)=>jo.filter(j=>k==null||j.eq===k).reduce((a,j)=>a+(parseFloat((j.rep||{})[q])||0),0),oui=q=>jo.filter(j=>(j.rep||{})[q]==="oui").length;
   const maxEq=q=>{let b=0,bv=-1;KEYS.forEach((k,i)=>{const v=somme(q,k);if(v>bv){bv=v;b=i;}});return b;};
-  [].concat((D.prep&&D.prep.sondage)||[]).forEach((x,s)=>{if(!x||!SONDAGE[s])return;if(x.q&&x.q!=="Notez mon style sur 10"&&x.q!=="Quelle note moyenne sur 10 les participants donnent-ils à mon style ?")SONDAGE[s].q=x.q;if(x.t)SONDAGE[s].t=x.t==="eq"?"eq":"n";if((s===0||s===7)&&x.rep!=null&&String(x.rep).trim()!==""){if(SONDAGE[s].t==="eq"){const z=KEYS.findIndex(kk=>norm((eqs[kk]||{}).nom||("Équipe "+(kk+1)))===norm(x.rep));if(z>=0)SONDAGE[s].rep=z;}else{const n=parseFloat(String(x.rep).replace(",","."));if(!isNaN(n))SONDAGE[s].rep=n;}}});
+  [].concat((D.prep&&D.prep.sondage)||[]).forEach((x,s)=>{if(!x||!SONDAGE[s])return;if(x.q&&x.q!=="Notez mon style sur 10"&&x.q!=="Quelle note moyenne sur 10 les participants donnent-ils à mon style ?")SONDAGE[s].q=x.q;if(x.t)SONDAGE[s].t=x.t==="eq"?"eq":"n";if((s===0||s===7)&&x.rep!=null&&String(x.rep).trim()!==""){if(SONDAGE[s].t==="eq"){const z=KEYS.findIndex(kk=>aliasEq(eqs,kk,norm(x.rep)));if(z>=0)SONDAGE[s].rep=z;}else{const n=parseFloat(String(x.rep).replace(",","."));if(!isNaN(n))SONDAGE[s].rep=n;}}});
   if(jo.some(j=>j.rep)){const C=CONFIG.sondage;const set=(s,v)=>{if(SONDAGE[s])SONDAGE[s].rep=v;};
     set(1,somme(0));set(2,maxEq(1));set(3,maxEq(2));set(4,oui(3));set(5,maxEq(5));set(6,oui(4));set(8,oui("nu"));if(SONDAGE[7])KEYS.forEach((k,i)=>{const ns=jo.filter(j=>j.eq===k).map(j=>parseFloat(String((j.rep||{}).style==null?"":(j.rep||{}).style).replace(",","."))).filter(n=>!isNaN(n));SONDAGE[7].r[i]=ns.length?Math.round(ns.reduce((a,b)=>a+b,0)/ns.length*10)/10:null;});set(9,oui(7));}
   if(S.n!==TOUTES.length)S.n=TOUTES.length;}
