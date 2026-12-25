@@ -259,6 +259,7 @@ function recevoir(v){if(!v)return;const f=document.activeElement,fid=f&&f.id,fv=
   const pile=document.getElementById("pile"),st=pile&&pile.scrollTop;
   if(S.plein){rendrePlein&&rendrePlein();}else render();
   if(G.fin&&!(S.plein&&S.plein.k==="fin")){S.plein={k:"fin"};rendrePlein();}
+  if(!G.fin&&S.plein&&S.plein.k==="fin"){S.plein=null;rendrePlein();render();}
   if(fid){const e=document.getElementById(fid);if(e&&e.tagName==="INPUT"){e.value=fv;e.focus();try{e.setSelectionRange(ss,ss);}catch(x){}}}}
 function appliquerPrep(P){if(!P)return;try{window.PREP_DBL=P.doublage||null;const C=CONFIG;if(P.duree)C.duree=+P.duree;if(P.pin)C.pin=String(P.pin);
   (P.enigmes||[]).forEach((x,i)=>{const e=C.enigmes[i];if(!e||!x)return;if(x.titre)e.titre=x.titre;if(x.code)e.code=String(x.code)==="6385"&&e.fils?"6375":String(x.code)==="5892"&&e.livres?"5897":String(x.code);if(x.parEq&&e.livres)e.parEq=x.parEq;
@@ -564,6 +565,7 @@ let VU={};function majAlerte(){let al=$("#alerte");if(G.fin||!G.t0||S.quiz){if(a
 /* ---------- boucle ---------- */
 let etatQuiz="";
 setInterval(()=>{if(!G.t0)return;
+  if(G.fin&&reste()>5000&&(G.ajout||0)>0){G.fin=false;sauver();if(S.plein&&S.plein.k==="fin"){S.plein=null;rendrePlein();}render();}
   if(!G.fin&&reste()<=0){G.fin=true;sauver();S.fiche=null;S.quiz=null;rendreQuiz();render();S.plein={k:"fin"};rendrePlein();vibrer([400,200,400]);return;}
   majVivant();majAlerte();
   const e=PLAN.map(quizEtat).join();if(e!==etatQuiz)etatQuiz=e;},250);
