@@ -275,7 +275,7 @@ function appliquerPrep(P){if(!P)return;try{window.PREP_DBL=P.doublage||null;cons
  }catch(e){console.error(e);}}
 const AUDIO={};
 function appliquerMedia(M,P){if(!M)M={};try{const RC=id=>CONFIG.recherches.find(r=>r.id===id);
-  if(M.flou_photo)RC("flou").photo=M.flou_photo;if(M.flash_photo)RC("flash").photo=M.flash_photo;
+  if(M.flou_photo)RC("flou").photo=M.flou_photo;if(M.carteImg)RC("carte").img=M.carteImg;if(M.flash_photo)RC("flash").photo=M.flash_photo;
   if(P&&P.blind)P.blind.forEach((b,j)=>{if(AIRS[j]&&b&&b.titre)AIRS[j][0]=b.titre;});
   Object.keys(M).forEach(k=>{const m=k.match(/^blind_(\d+)_fichier$/);if(m)AUDIO[+m[1]]=M[k];});
   if(G.t0)render();}catch(e){console.error(e);}}
@@ -412,7 +412,7 @@ function ecran(E,idx){const v=["vert","rouge","bleu"][E.k==="en"?0:E.k==="re"?1:
     if(x.id==="flou")w='<div class="flou"><img id="flou-img" src="'+photoDe(x.photo)+'" alt="Photo floue à retrouver"></div>';
     if(x.id==="flash")w='<div class="flash" id="flash"><img src="'+photoDe(x.photo)+'" alt="Photo à retrouver"><div class="cd"><span><small>Photo dans</small><b id="flash-cd">20</b></span></div></div>';
     if(x.indices)w='<div class="ind" id="ind"></div>';
-    if(x.codes)w='<div class="codes5" aria-label="'+(e.trouves||[]).length+' codes sur '+x.codes.length+'">'+x.codes.map((c,j)=>'<i class="'+(j<(e.trouves||[]).length?"on":"")+'"></i>').join("")+'</div>';
+    if(x.codes)w=(x.img?'<button class="carteq" data-a="zmap" aria-label="Voir la carte en grand" style="padding:0;border:0;background:none;width:100%;cursor:zoom-in"><img src="'+x.img+'" alt="La carte, avec 5 cercles" style="width:100%;display:block;border-radius:12px"></button><p class="note" style="margin:4px 0 8px">Touchez la carte pour l\'agrandir.</p>':'')+'<div class="codes5" aria-label="'+(e.trouves||[]).length+' codes sur '+x.codes.length+'">'+x.codes.map((c,j)=>'<i class="'+(j<(e.trouves||[]).length?"on":"")+'"></i>').join("")+'</div>';
     return sec((e.ok?" ok":"")+(w&&!x.codes?" grand":""),'<span class="mis-tag">Recherche '+(E.i+1)+'</span><h2>'+esc(x.titre)+'</h2>'+(x.cons?'<p class="mis-txt">'+esc(x.cons)+'</p>':'')+w+saisie(x));}
   if(E.k==="liste"){const n=G.liste.filter(m=>m.trim()).length;return sec(G.lecteur?" ok":"",'<span class="mis-tag">À préparer</span><span class="mis-ic">😶</span><h2>La liste maudite</h2><p class="mis-txt">Écris 20 mots. Un joueur d\'une autre équipe devra les lire à voix haute sans rire. La première équipe à finir sa liste choisira qui la lira.</p><span class="mis-st">'+(G.lecteur?'✓ Validée · lue par '+esc(G.lecteur.nom||'?'):n+' / 20 mots')+'</span><button class="btn or" data-a="prep" data-k="liste">'+(n?"Continuer la liste":"Écrire la liste")+'</button>');}
   const sc=DBLV().map(v=>v.titre);
@@ -584,6 +584,9 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
   case "fermer":S.fiche=null;if(AUD)AUD.pause();render();break;
   case "morse":{const x=CONFIG.enigmes.find(y=>y.morse),m=x.morse[+k];morseOuvrir(m[0],m[1]);break;}
   case "zcarte":{const x=trouver(S.fiche);zoom(grilleSvg(x.grille),"Ligne = chiffre · colonne = calcul");break;}
+  case "zmap":{const x=CONFIG.recherches.find(y=>y.id==="carte");if(!x||!x.img)break;const z=document.createElement("div");z.setAttribute("role","dialog");z.setAttribute("aria-label","La carte");z.style.cssText="position:fixed;inset:0;z-index:60;background:#0b1120;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom";
+    z.innerHTML='<img src="'+x.img+'" alt="La carte, avec 5 cercles" style="display:block;width:100%;max-width:none;transition:width .2s"><div style="position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px;background:linear-gradient(transparent,#0b1120)"><button class="btn clair" data-z="plus" style="width:auto;padding:10px 18px">🔍 Zoom ×2</button><button class="btn or" data-z="x" style="width:auto;padding:10px 18px">Fermer</button></div>';
+    let f=1;z.addEventListener("click",ev=>{const b=ev.target.closest("[data-z]");if(!b)return;if(b.dataset.z==="x"){z.remove();return;}f=f>=3?1:f+1;const im=z.querySelector("img");im.style.width=(100*f)+"%";b.textContent=f>=3?"🔍 Taille normale":"🔍 Zoom ×"+(f+1);});document.body.appendChild(z);break;}
   case "zimg":{const x=trouver(S.fiche);zoom('<img src="'+photoDe(x.photos[+k],"Photo "+(+k+1))+'" alt="Photo '+(+k+1)+'">',"Photo "+(+k+1));break;}
   case "quiz":if(G.fin)break;ouvrirQuiz(k);majAlerte();break;
   case "signe":{const c=$("#calc");if(c){c.value=c.value.startsWith("-")?c.value.slice(1):"-"+c.value;c.focus();}break;}
