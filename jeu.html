@@ -253,14 +253,14 @@ function diff(){const avant=JSON.parse(DERNIER),u={},cles=new Set([...Object.key
     if(n&&o&&typeof n==="object"&&typeof o==="object"&&!Array.isArray(n)&&!Array.isArray(o)){new Set([...Object.keys(n),...Object.keys(o)]).forEach(s=>{if(JSON.stringify(n[s])!==JSON.stringify(o[s]))u[k+"/"+s]=n[s]===undefined?null:n[s];});}
     else u[k]=n===undefined?null:n;});return u;}
 function sauver(){if(MON_EQ==null)return;const u=diff();DERNIER=JSON.stringify(G);if(Object.keys(u).length)FB.maj("jeu/"+MON_EQ,u);}
-function recevoir(v){if(!v)return;const f=document.activeElement,fid=f&&f.id,fv=f&&f.value,ss=f&&f.selectionStart;
+function recevoir(v){if(!v)return;const f=document.activeElement,fid=f&&f.id,fv=f&&f.value,ss=f&&f.selectionStart,qi0=((document.querySelector("#quiz [data-qi]")||{}).dataset||{}).qi;
   const d=neuf();G=Object.assign(d,v);G.eq=MON_EQ;["ep","ouv","quiz","dbl"].forEach(k=>{if(!G[k]||typeof G[k]!=="object")G[k]={};});Object.values(G.quiz).forEach(q=>{if(!q||typeof q!=="object")return;if(!Array.isArray(q.reps))q.reps=q.reps?Object.values(q.reps):[];if(q.qs&&!Array.isArray(q.qs))q.qs=Object.values(q.qs);(q.qs||[]).forEach(x=>{if(x&&typeof x==="object"){if(x.choix&&!Array.isArray(x.choix))x.choix=Object.values(x.choix);if(x.ops&&!Array.isArray(x.ops))x.ops=Object.values(x.ops);}});});Object.values(G.ep).forEach(e=>{if(e&&e.trouves&&!Array.isArray(e.trouves))e.trouves=Object.values(e.trouves);});if(!Array.isArray(G.liste)){const l=Array(20).fill("");Object.entries(G.liste||{}).forEach(([i,x])=>l[+i]=x);G.liste=l;}if(!Array.isArray(G.force))G.force=Object.values(G.force||{});
   DERNIER=JSON.stringify(G);majPlan();
   const pile=document.getElementById("pile"),st=pile&&pile.scrollTop;
   if(S.plein){rendrePlein&&rendrePlein();}else render();
   if(G.fin&&!(S.plein&&S.plein.k==="fin")){S.plein={k:"fin"};rendrePlein();}
   if(!G.fin&&S.plein&&S.plein.k==="fin"){S.plein=null;rendrePlein();render();}
-  if(fid){const e=document.getElementById(fid);if(e&&e.tagName==="INPUT"){e.value=fv;e.focus();try{e.setSelectionRange(ss,ss);}catch(x){}}}}
+  if(fid&&!((fid==="sd"||fid==="calc")&&qi0!=null&&S.quiz&&G.quiz[S.quiz]&&String(G.quiz[S.quiz].i)!==qi0)){const e=document.getElementById(fid);if(e&&e.tagName==="INPUT"){e.value=fv;e.focus();try{e.setSelectionRange(ss,ss);}catch(x){}}}}
 function appliquerPrep(P){if(!P)return;try{window.PREP_DBL=P.doublage||null;const C=CONFIG;if(P.duree)C.duree=+P.duree;if(P.pin)C.pin=String(P.pin);
   (P.enigmes||[]).forEach((x,i)=>{const e=C.enigmes[i];if(!e||!x)return;if(x.titre)e.titre=x.titre;if(x.code)e.code=String(x.code)==="6385"&&e.fils?"6375":String(x.code)==="5892"&&e.livres?"5897":String(x.code);if(x.parEq&&e.livres)e.parEq=x.parEq;
     if(x.morse&&e.morse)x.morse.forEach((w,j)=>{if(e.morse[j]&&w)e.morse[j][1]=String(w).toUpperCase();});
@@ -519,7 +519,7 @@ function rendreQuiz(){let z=$("#quiz");if(!S.quiz){if(z)z.remove();return;}
   const id=S.quiz,P0=PLAN.find(x=>x.id===id),t=P0.t,Q=QUIZ[t],q=G.quiz[id];let h;
   if(!q.pret){h='<div class="qz" style="min-height:72vh;align-content:center"><h2 class="qz-titre">Quiz</h2><p class="qz-mot">'+Q.mot+'</p><button class="btn or" data-a="qz-go">C\'est parti</button><button class="lien" style="color:#fff" data-a="qz-x">Plus tard</button></div>';}
   else if(q.i>=q.qs.length){h='<div class="qz"><div style="font-size:64px">🎉</div><h2>Quiz terminé</h2><p class="cons">'+(t==="sondage"?"Les réponses seront dévoilées à la révélation.":"Bravo ! Le résultat sera dévoilé à la révélation.")+'</p><button class="btn or" data-a="qz-x">Retour au jeu</button></div>';}
-  else{const i=q.i,n=q.qs.length,num='<p class="num">Question '+(i+1)+' / '+n+'</p>';
+  else{const i=q.i,n=q.qs.length,num='<p class="num" data-qi="'+i+'">Question '+(i+1)+' / '+n+'</p>';
     if(t==="blind"){const it=q.qs[i];h='<div class="qz">'+num+'<button class="q" style="width:120px;margin:0 auto;font-size:48px" data-a="air" aria-label="Écouter l\'air">▶</button><p class="note">Touchez pour écouter, autant de fois que vous voulez.</p><div class="choix">'+it.choix.map(c=>'<button data-a="rep" data-v="'+esc(c)+'">'+esc(c)+'</button>').join("")+'</div></div>';}
     if(t==="drapeaux"){const it=q.qs[i];h='<div class="qz">'+num+'<div class="drapeau" aria-label="Drapeau">'+drapeau(it.c)+'</div><div class="choix">'+it.choix.map(c=>'<button data-a="rep" data-v="'+esc(c)+'">'+esc(c)+'</button>').join("")+'</div></div>';}
     if(t==="capitales"){const it=q.qs[i];h='<div class="qz">'+num+'<p class="grand">'+esc(it[0])+'</p><p class="note">Touchez l\'initiale de sa capitale.</p><div class="lettres">'+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>'<button data-a="rep" data-v="'+l+'">'+l+'</button>').join("")+'</div></div>';}
@@ -533,6 +533,7 @@ function rendreQuiz(){let z=$("#quiz");if(!S.quiz){if(z)z.remove();return;}
 let DER=0;function derouler(){const q=G.quiz[S.quiz],s=q.qs[q.i],id=++DER;let k=q.i===0?-3:0;const v=$("#vue");
   const pas=()=>{if(id!==DER||!S.quiz||G.quiz[S.quiz]!==q)return;if(k<0){v.textContent=-k;v.style.opacity=.5;k++;setTimeout(pas,1000);return;}v.style.opacity=1;if(k<s.ops.length){v.textContent=s.ops[k++];vibrer(15);setTimeout(pas,1000);}else{v.textContent="= ?";const f=$("#f-calc");f.hidden=false;$("#calc").focus();}};pas();}
 function repondre(v){const t=PLAN.find(x=>x.id===S.quiz).t,q=G.quiz[S.quiz],it=q.qs[q.i];let ok=false;
+  {const ec=document.querySelector('#quiz [data-qi]');if(ec&&+ec.dataset.qi!==q.i){toast("Ton équipe a déjà répondu à cette question");rendreQuiz();return;}}
   if(t==="blind")ok=v===AIRS[it.k][0];
   if(t==="drapeaux")ok=v===it.rep;
   if(t==="capitales")ok=initiales(it[1]).includes(v);
